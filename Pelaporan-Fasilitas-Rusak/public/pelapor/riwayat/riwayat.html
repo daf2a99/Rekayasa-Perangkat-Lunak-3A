@@ -3,37 +3,26 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-    />
-
-    <!-- Menggunakan stylesheet utama yang sama dengan dashboard Pelapor. -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <!-- Stylesheet utama yang sama dengan dashboard Pelapor, lalu CSS khusus halaman ini -->
     <link rel="stylesheet" href="../dashboard.css" />
-    <!-- CSS khusus halaman ini akan ditambahkan pada tahap berikutnya. -->
-    <link rel="stylesheet" href="riwayat.css" />
-
-    <link rel="icon" type="image/jpeg" href="../../../logo.jpeg" />
+    <link rel="stylesheet" href="riwayat.css?v=1" />
+    <link rel="icon" type="image/jpeg" href="../../logo.jpeg" />
     <title>Daftar Laporan | Benerin Donk</title>
 </head>
 
 <body class="light">
+
     <!-- HEADER -->
     <header>
         <div class="logo">
-            <img src="../../../logo-nobg.png" alt="Logo Benerin Donk" />
+            <img src="../../logo-nobg.png" alt="Logo Benerin Donk" />
             <span>Benerin<span class="accent"> Donk...</span></span>
         </div>
 
-        <button
-            class="theme-toggle"
-            id="theme-btn"
-            type="button"
-            aria-label="Ganti tema terang atau gelap"
-        >
+        <button class="theme-toggle" id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap">
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
             </svg>
@@ -45,121 +34,89 @@
     </header>
 
     <!-- NAVIGASI -->
-    <div class="navdiv">
-        <nav class="navbar" aria-label="Navigasi Pelapor">
-            <ul>
-                <li>
-                    <a href="../dashboard.html">Home</a>
-                </li>
-                <li>
-                    <a href="riwayat.html" aria-current="page">Daftar Laporan</a>
-                </li>
-            </ul>
-        </nav>
-    </div>
+    <nav class="navbar" aria-label="Navigasi Pelapor">
+        <ul>
+            <li><a href="../dashboard.html">Home</a></li>
+            <li><a href="riwayat.html" aria-current="page">Daftar Laporan</a></li>
+        </ul>
+    </nav>
 
     <main class="page-container">
+
         <!-- JUDUL HALAMAN -->
-        <section class="page-heading" aria-labelledby="judul-halaman">
-            <div class="page-heading-content">
-                <h1 id="judul-halaman">Daftar Laporan Fasilitas</h1>
-                <p>
-                    Lihat laporan kerusakan fasilitas yang telah dikirimkan dan pantau
-                    perkembangan penanganannya di sini.
-                </p>
-            </div>
-        </section>
+        <div class="page-heading-content">
+            <h1>Daftar Laporan</h1>
+            <p>Lihat laporan kerusakan fasilitas dan pantau perkembangan penanganannya di sini.</p>
+        </div>
 
         <!-- PENCARIAN KODE UNIK -->
-        <section class="search-section card" id="panel-pencarian" aria-labelledby="judul-pencarian">
-            <div class="section-heading">
-                <h2 id="judul-pencarian">Cari Laporan dengan Kode Unik</h2>
-                <p>
-                    Sudah memiliki kode laporan? Masukkan kode tersebut untuk langsung
-                    melihat detail dan riwayat perkembangannya.
-                </p>
-            </div>
-
-            <form id="form-cari-laporan" method="get">
-                <div class="search-controls">
-                    <div class="field search-field">
-                        <label for="kode-unik-input">Kode Unik Laporan</label>
-                        <input
-                            type="search"
-                            id="kode-unik-input"
-                            name="kode_unik"
-                            class="form-input"
-                            placeholder="Contoh: FST-R-001"
-                            maxlength="50"
-                            autocomplete="off"
-                            autocapitalize="characters"
-                            spellcheck="false"
-                            aria-describedby="petunjuk-kode"
-                            required
-                        />
-                        <small id="petunjuk-kode" class="field-hint">
-                            Masukkan kode yang muncul setelah laporan berhasil dikirim.
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="cari-btn">
-                        Cari Laporan
-                    </button>
+        <form id="form-cari-laporan">
+            <div class="search-controls">
+                <div class="field search-field">
+                    <label for="kode-unik-input">Cari dengan Kode Unik Laporan</label>
+                    <input
+                        type="search"
+                        id="kode-unik-input"
+                        name="kode_unik"
+                        class="form-input"
+                        placeholder="Contoh: FST-R-001"
+                        maxlength="50"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        required />
                 </div>
 
-                <!-- Pesan error dan loading akan dikendalikan oleh JavaScript. -->
-                <p class="form-error" id="cari-error" role="alert" hidden></p>
-                <p id="cari-loading" class="loading-message" role="status" aria-live="polite" hidden>
-                    Sedang mencari laporan...
-                </p>
-            </form>
-        </section>
-
-        <!-- DETAIL DITAMPILKAN DI BAWAH PENCARIAN AGAR MUDAH DITEMUKAN, TERMASUK DI HP. -->
-        <section
-            class="detail-section card"
-            id="panel-detail-laporan"
-            aria-labelledby="judul-detail-laporan"
-            aria-live="polite"
-            hidden
-        >
-            <div class="detail-section-heading">
-                <div>
-                    <h2 id="judul-detail-laporan">Detail Laporan</h2>
-                    <p>Informasi laporan dan perkembangan penanganannya.</p>
-                </div>
-                <div class="report-current-status">
-                    <span class="detail-label">Status Saat Ini</span>
-                    <span class="status-badge" id="status-terkini">-</span>
+                <div class="tombol">
+                    <button type="submit" class="cari" id="cari-btn">Cari Laporan</button>
                 </div>
             </div>
 
-            <div class="report-overview">
-                <div class="report-code">
+            <!-- Pesan error dan loading, dikendalikan JavaScript -->
+            <p class="form-error" id="cari-error" role="alert" hidden></p>
+            <p class="loading-message" id="cari-loading" role="status" hidden>Sedang mencari laporan...</p>
+        </form>
+
+        <!-- DETAIL LAPORAN (muncul setelah pencarian atau klik kode di tabel) -->
+        <section class="detail-section" id="panel-detail-laporan" aria-labelledby="judul-detail-laporan" hidden>
+            <h2 id="judul-detail-laporan">Detail Laporan</h2>
+
+            <div class="row">
+                <div class="field">
                     <span class="detail-label">Kode Unik Laporan</span>
                     <p class="kode-laporan" id="hasil-kode-unik">-</p>
+                </div>
+                <div class="field">
+                    <span class="detail-label">Status Saat Ini</span>
+                    <span class="status-badge" id="status-terkini">-</span>
                 </div>
             </div>
 
             <div class="detail-content-section">
                 <h3>Informasi Laporan</h3>
                 <dl class="report-details">
-                    <div class="detail-item">
-                        <dt>Kategori Fasilitas</dt>
-                        <dd id="hasil-kategori">-</dd>
+
+                    <div class="row">
+                        <div class="detail-item">
+                            <dt>Kategori Fasilitas</dt>
+                            <dd id="hasil-kategori">-</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Nama Fasilitas</dt>
+                            <dd id="hasil-fasilitas">-</dd>
+                        </div>
                     </div>
-                    <div class="detail-item">
-                        <dt>Nama Fasilitas</dt>
-                        <dd id="hasil-fasilitas">-</dd>
+
+                    <div class="row">
+                        <div class="detail-item">
+                            <dt>Lokasi</dt>
+                            <dd id="hasil-lokasi">-</dd>
+                        </div>
+                        <div class="detail-item">
+                            <dt>Tanggal Laporan</dt>
+                            <dd id="hasil-tanggal">-</dd>
+                        </div>
                     </div>
-                    <div class="detail-item">
-                        <dt>Lokasi</dt>
-                        <dd id="hasil-lokasi">-</dd>
-                    </div>
-                    <div class="detail-item">
-                        <dt>Tanggal Laporan</dt>
-                        <dd id="hasil-tanggal">-</dd>
-                    </div>
+
                     <div class="detail-item detail-description">
                         <dt>Deskripsi Kerusakan</dt>
                         <dd id="hasil-deskripsi">-</dd>
@@ -169,13 +126,10 @@
 
             <div class="detail-content-section">
                 <h3>Riwayat Perkembangan</h3>
-                <p class="timeline-description">
-                    Riwayat ini menunjukkan perubahan status yang tercatat sejak laporan diterima.
-                </p>
 
-                <!-- JavaScript mengisi timeline berdasarkan entitas Riwayat_Status. -->
+                <!-- Diisi JavaScript dari data Riwayat_Status -->
                 <ol class="timeline" id="timeline-status" aria-label="Riwayat perubahan status"></ol>
-                <p id="timeline-kosong" class="empty-state" role="status" hidden>
+                <p class="empty-state" id="timeline-kosong" role="status" hidden>
                     Belum ada catatan perkembangan untuk laporan ini.
                 </p>
 
@@ -193,134 +147,44 @@
                 </template>
             </div>
 
-            <button type="button" class="btn" id="kembali-ke-daftar-btn">
-                Kembali ke Daftar Laporan
-            </button>
+            <button type="button" id="kembali-ke-daftar-btn">Kembali ke Daftar Laporan</button>
         </section>
 
-        <!-- DAFTAR LAPORAN PUBLIK -->
+        <!-- DAFTAR SEMUA LAPORAN: satu baris = satu laporan, kolom = data kerusakan -->
         <section class="list-section" id="panel-daftar-laporan" aria-labelledby="judul-daftar-laporan">
-            <div class="list-section-heading">
-                <div class="list-heading-text">
-                    <h2 id="judul-daftar-laporan">Semua Laporan</h2>
-                    <p>
-                        Telusuri laporan fasilitas dari seluruh pelapor. Pilih laporan
-                        untuk melihat detail dan perkembangan penanganannya.
-                    </p>
-                </div>
+            <h2 id="judul-daftar-laporan">Semua Laporan</h2>
 
-                <!-- Angka ringkasan akan diisi oleh JavaScript. -->
-                <div class="report-summary" aria-label="Ringkasan jumlah laporan">
-                    <div class="summary-item">
-                        <span class="summary-label">Belum Selesai</span>
-                        <strong id="jumlah-belum-selesai">-</strong>
-                    </div>
-                    <div class="summary-item">
-                        <span class="summary-label">Sudah Selesai</span>
-                        <strong id="jumlah-selesai">-</strong>
-                    </div>
-                </div>
+            <div class="table-wrap">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kode</th>
+                            <th scope="col">Lantai</th>
+                            <th scope="col">Ruang</th>
+                            <th scope="col">Benda Rusak</th>
+                            <th scope="col">Deskripsi</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <!-- Diisi JavaScript: satu <tr> per laporan -->
+                    <tbody id="daftar-laporan"></tbody>
+                </table>
             </div>
 
-            <!-- TAB STATUS LAPORAN -->
-            <div class="report-tabs" role="tablist" aria-label="Filter daftar laporan berdasarkan status">
-                <button
-                    type="button"
-                    class="report-tab active"
-                    id="tab-belum-selesai"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="panel-belum-selesai"
-                    tabindex="0"
-                    data-tab="belum-selesai"
-                >
-                    Belum Selesai
-                    <span class="tab-count" id="jumlah-tab-belum-selesai">-</span>
-                </button>
+            <p class="list-loading" id="loading-daftar" role="status">Memuat daftar laporan...</p>
+            <p class="empty-state" id="kosong-daftar" role="status" hidden>Belum ada laporan.</p>
 
-                <button
-                    type="button"
-                    class="report-tab"
-                    id="tab-selesai"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="panel-selesai"
-                    tabindex="-1"
-                    data-tab="selesai"
-                >
-                    Sudah Selesai
-                    <span class="tab-count" id="jumlah-tab-selesai">-</span>
-                </button>
-            </div>
-
-            <!-- TAB 1: SEMUA LAPORAN YANG BELUM SELESAI -->
-            <section
-                class="report-tab-panel active"
-                id="panel-belum-selesai"
-                role="tabpanel"
-                aria-labelledby="tab-belum-selesai"
-            >
-                <div class="report-list" id="daftar-laporan-belum-selesai">
-                    <p class="list-loading" id="loading-belum-selesai" role="status" aria-live="polite">
-                        Daftar laporan akan ditampilkan setelah data berhasil dimuat.
-                    </p>
-                </div>
-
-                <p class="empty-state" id="kosong-belum-selesai" role="status" hidden>
-                    Belum ada laporan yang menunggu atau sedang ditangani.
-                </p>
-            </section>
-
-            <!-- TAB 2: SEMUA LAPORAN YANG SUDAH SELESAI -->
-            <section
-                class="report-tab-panel"
-                id="panel-selesai"
-                role="tabpanel"
-                aria-labelledby="tab-selesai"
-                hidden
-            >
-                <div class="report-list" id="daftar-laporan-selesai">
-                    <p class="list-loading" id="loading-selesai" role="status" aria-live="polite">
-                        Daftar laporan akan ditampilkan setelah data berhasil dimuat.
-                    </p>
-                </div>
-
-                <p class="empty-state" id="kosong-selesai" role="status" hidden>
-                    Belum ada laporan yang berstatus selesai.
-                </p>
-            </section>
-
-            <!-- Satu template kartu digunakan untuk kedua tab. -->
-            <template id="template-kartu-laporan">
-                <article class="report-card">
-                    <div class="report-card-header">
-                        <div class="report-code">
-                            <span class="detail-label">Kode Laporan</span>
-                            <strong data-field="kode-unik"></strong>
-                        </div>
-                        <span class="status-badge" data-field="status-terkini"></span>
-                    </div>
-
-                    <div class="report-card-body">
-                        <h3 data-field="nama-fasilitas"></h3>
-                        <p class="report-category" data-field="kategori"></p>
-                        <p class="report-location" data-field="lokasi"></p>
-                        <p class="report-date">
-                            Tanggal laporan:
-                            <time data-field="tanggal-lapor"></time>
-                        </p>
-                        <p class="report-description" data-field="deskripsi-singkat"></p>
-                    </div>
-
-                    <div class="report-card-footer">
-                        <button type="button" class="btn btn-primary" data-action="lihat-detail">
-                            Lihat Detail
-                        </button>
-                    </div>
-                </article>
+            <!-- Template satu baris. Data publik tidak boleh memuat nama, NIM/NIP, atau WhatsApp pelapor. -->
+            <template id="template-baris-laporan">
+                <tr>
+                    <td><button type="button" class="kode-link" data-field="kode-unik" data-action="lihat-detail"></button></td>
+                    <td data-field="lantai"></td>
+                    <td data-field="ruang"></td>
+                    <td data-field="benda"></td>
+                    <td><div class="deskripsi-potong" data-field="deskripsi"></div></td>
+                    <td><span class="status-badge" data-field="status-terkini"></span></td>
+                </tr>
             </template>
-
-            <!-- Kartu publik tidak boleh menampilkan nama, NIM/NIP, WhatsApp, atau email pelapor. -->
         </section>
     </main>
 
@@ -328,7 +192,6 @@
         &copy; <span id="year"></span> Benerin Donk
     </footer>
 
-    <!-- JavaScript akan menangani pencarian, tab, daftar, detail, timeline, dan tema. -->
     <script src="riwayat.js" defer></script>
 </body>
 </html>
