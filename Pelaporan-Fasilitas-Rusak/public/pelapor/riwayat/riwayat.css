@@ -1,0 +1,352 @@
+/* riwayat.css: tambahan khusus halaman Daftar Laporan (dipasang setelah ../dashboard.css).
+   Reset, warna, dan tema gelap sudah ada di dashboard.css, jadi tidak diulang di sini. */
+
+[hidden] {
+  display: none !important;
+}
+
+/* ───────── KERANGKA HALAMAN ───────── */
+main {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-heading-content {
+  margin-bottom: 1.5rem;
+}
+.page-heading-content h1 {
+  font-size: 1.8rem;
+}
+.page-heading-content p {
+  margin-top: 0.3rem;
+  color: var(--muted);
+}
+
+/* ───────── PENCARIAN ───────── */
+.search-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.search-field {
+  flex: 1;
+  margin-bottom: 0;
+}
+.search-field label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.tombol {
+  display: flex;
+}
+.cari {
+  height: 48px;
+  padding: 0 1.6rem;
+  background: var(--brand-hover);
+  color: #ffffff;
+  border: 2px solid var(--brand-hover);
+  border-radius: var(--radius);
+  font-family: "Oswald", sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.cari:hover {
+  background: var(--brand-active);
+  border-color: var(--brand-active);
+}
+.cari:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#form-cari-laporan {
+  margin-bottom: 1.5rem;
+}
+#form-cari-laporan .form-error,
+.loading-message {
+  margin: 0.8rem 0 0;
+  font-size: 0.9rem;
+}
+.loading-message {
+  color: var(--muted);
+}
+
+/* ───────── BADGE STATUS (dipakai di detail dan tabel) ─────────
+   JS mengisi teks status dan atribut data-status dengan nilai yang sama */
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--muted);
+}
+.status-badge[data-status="Laporan Diterima"] { background: rgba(100, 116, 139, 0.18); color: var(--text); }
+.status-badge[data-status="Divalidasi"]        { background: var(--brand-soft); color: var(--brand-text); }
+.status-badge[data-status="Sedang Diperbaiki"] { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+.status-badge[data-status="Selesai"]           { background: rgba(22, 163, 74, 0.18); color: #15803d; }
+.status-badge[data-status="Ditolak"]           { background: var(--danger-soft); color: var(--danger); }
+body.dark .status-badge[data-status="Sedang Diperbaiki"] { color: #fbbf24; }
+body.dark .status-badge[data-status="Selesai"]           { color: #4ade80; }
+
+/* ───────── DETAIL LAPORAN ───────── */
+.detail-section {
+  margin: 0 0 2rem;
+  padding: 2rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+#judul-detail-laporan {
+  margin-bottom: 1.2rem;
+}
+
+.detail-section .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.detail-section .row .field {
+  margin-bottom: 0;
+}
+
+.detail-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.kode-laporan {
+  font-family: "Oswald", sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.08em;
+  color: var(--brand-text);
+}
+
+.detail-content-section {
+  margin-top: 1.5rem;
+}
+.detail-content-section h3 {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  font-size: 1rem;
+  color: var(--brand-text);
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-item dt {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.detail-item dd {
+  margin-top: 0.15rem;
+  font-weight: 500;
+}
+.detail-description dd {
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+#kembali-ke-daftar-btn {
+  margin-top: 1.8rem;
+  padding: 0.7rem 1.3rem;
+  background: transparent;
+  border: 2px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+  font-family: "Oswald", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+#kembali-ke-daftar-btn:hover {
+  background: var(--danger);
+  color: #ffffff;
+}
+body.dark #kembali-ke-daftar-btn:hover {
+  color: #0f172a;
+}
+
+/* ───────── TIMELINE RIWAYAT PERKEMBANGAN ───────── */
+.timeline {
+  list-style: none;
+}
+.timeline-item {
+  position: relative;
+  margin-left: 0.5rem;
+  padding: 0 0 1.4rem 1.8rem;
+  border-left: 2px solid var(--border2); /* garis penghubung antar titik */
+}
+.timeline-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent; /* item terakhir tidak punya garis ke bawah */
+}
+
+.timeline-marker {
+  position: absolute;
+  left: -0.55rem;
+  top: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  background: var(--bg2);
+  border: 2px solid var(--border2);
+  border-radius: 50%;
+}
+
+/* Titik status terbaru (paling bawah) terisi warna sesuai statusnya */
+.timeline-item:last-child .timeline-marker                          { background: var(--brand); border-color: var(--brand); }
+.timeline-item[data-status="Sedang Diperbaiki"]:last-child .timeline-marker { background: #f59e0b; border-color: #f59e0b; }
+.timeline-item[data-status="Selesai"]:last-child .timeline-marker           { background: #16a34a; border-color: #16a34a; }
+.timeline-item[data-status="Ditolak"]:last-child .timeline-marker           { background: #dc2626; border-color: #dc2626; }
+
+.timeline-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+}
+.timeline-heading h4 {
+  font-size: 0.95rem;
+}
+.timeline-heading time {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.timeline-content p {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ───────── TABEL DAFTAR LAPORAN ───────── */
+#judul-daftar-laporan {
+  margin-bottom: 0.9rem;
+  font-size: 1.2rem;
+}
+
+/* Pembungkus supaya tabel bisa digeser menyamping di HP */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.report-table th,
+.report-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+/* Baris judul kolom */
+.report-table thead th {
+  background: var(--bg3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.report-table tbody tr:hover {
+  background: var(--brand-soft);
+}
+
+/* Kolom Lantai di tengah dan sempit, kolom Deskripsi paling lebar */
+.report-table th:nth-child(2),
+.report-table td:nth-child(2) {
+  width: 4.5rem;
+  text-align: center;
+}
+.report-table th:nth-child(5),
+.report-table td:nth-child(5) {
+  width: 34%;
+}
+
+/* Deskripsi panjang dipotong jadi maksimal 2 baris */
+.deskripsi-potong {
+  display: -webkit-box;
+  -line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--muted);
+}
+
+/* Kode di kolom pertama: tombol yang tampil seperti link */
+.kode-link {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: "Oswald", sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kode-link:hover {
+  color: var(--brand-active);
+}
+
+.list-loading,
+.empty-state {
+  padding: 1.2rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ───────── HP / LAYAR KECIL ───────── */
+@media (max-width: 650px) {
+  .search-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cari {
+    width: 100%;
+  }
+  .detail-section {
+    padding: 1.3rem;
+  }
+  .detail-section .row {
+    grid-template-columns: 1fr;
+  }
+  .report-table th:nth-child(5),
+  .report-table td:nth-child(5) {
+    min-width: 12rem;
+  }
+}
