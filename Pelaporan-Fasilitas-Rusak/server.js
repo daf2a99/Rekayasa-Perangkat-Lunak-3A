@@ -191,6 +191,53 @@ app.post("/api/laporan", (req, res) => {
   });
 });
 
+/* ── 4. Daftar semua laporan (untuk tabel di halaman riwayat) ──
+   Sengaja TIDAK mengirim nama, nip_nim, atau no_wa pelapor. */
+app.get("/api/laporan", async (req, res) => {
+  try {
+    const [baris] = await pool.execute(
+      `SELECT l.kode_unik, r.lantai, r.ruang, k.nama_kategori AS benda,
+              l.deskripsi, l.status_terkini
+       FROM laporan l
+       JOIN ruangan r ON r.id_lokasi = l.id_lokasi
+       JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
+       ORDER BY l.id_laporan DESC`);
+    res.json(baris);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: "Gagal memuat daftar laporan." });
+  }
+});
+
+/* ── 5. Detail satu laporan + riwayat statusnya (dicari lewat kode unik) ── */
+app.get("/api/laporan/:kode", async (req, res) => {
+  try {
+    const [hasil] = await pool.execute(
+      `SELECT l.id_laporan, l.kode_unik, l.deskripsi, l.status_terkini, l.tanggal_lapor,
+              r.lantai, r.ruang, k.kelompok, k.nama_kategori AS benda
+       FROM laporan l
+       JOIN ruangan r ON r.id_lokasi = l.id_lokasi
+       JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
+       WHERE l.kode_unik = ?`, [req.params.kode]);
+
+    if (hasil.length === 0) {
+      return res.status(404).json({ pesan: "Laporan tidak ditemukan." });
+    }
+
+    const { id_laporan, ...laporan } = hasil[0]; // id internal tidak perlu dikirim ke browser
+    const [riwayat] = await pool.execute(
+      `SELECT status, catatan, waktu_update
+       FROM riwayat_status
+       WHERE id_laporan = ?
+       ORDER BY waktu_update, id_riwayat`, [id_laporan]);
+
+    res.json({ ...laporan, riwayat });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: "Gagal memuat detail laporan." });
+  }
+});
+
 /* ── Jalankan server + cek koneksi MySQL ── */
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
