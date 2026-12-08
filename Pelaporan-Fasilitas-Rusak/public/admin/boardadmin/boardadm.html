@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda Admin - Benerin Donk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="boardadm.css" />
+  <link rel="icon" type="image/jpeg" href="../../logo.jpeg" />
+</head>
+<body class="light">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <a href="../../landing/landing.html">  
+        <img src="../../logo-nobg.png" alt="Logo Benerin Donk" />
+      </a>
+    <span>Benerin<span class="accent"> Donk...</span></span>
+    </div>
+
+    <button class="theme-toggle" id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- NAVIGASI -->
+  <nav class="navbar" aria-label="Navigasi admin">
+    <ul>
+      <li><a href="boardadm.html" aria-current="page">Home</a></li>
+      <li><a href="riwayat/riwayatadm.html">Riwayat</a></li>
+    </ul>
+  </nav>
+
+  <main class="page-container">
+
+    <!-- ═════════ DAFTAR LAPORAN (dua tabel) ═════════ -->
+    <div id="panel-daftar">
+
+      <!-- Laporan masuk: menunggu validasi -->
+      <section class="list-section" aria-labelledby="judul-masuk">
+        <h2 id="judul-masuk">Laporan Masuk</h2>
+        <p class="section-desc">Laporan yang menunggu validasi.</p>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Kode</th>
+                <th scope="col">Lantai</th>
+                <th scope="col">Ruang</th>
+                <th scope="col">Benda rusak</th>
+                <th scope="col">Deskripsi</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Aksi</span></th>
+              </tr>
+            </thead>
+            <!-- Diisi JavaScript -->
+            <tbody id="daftar-masuk"></tbody>
+          </table>
+          <p class="list-loading" id="loading-masuk" role="status">Memuat laporan...</p>
+          <p class="empty-state" id="kosong-masuk" role="status" hidden>Tidak ada laporan yang menunggu validasi.</p>
+        </div>
+      </section>
+
+      <!-- Laporan valid: sudah diverifikasi -->
+      <section class="list-section" aria-labelledby="judul-valid">
+        <h2 id="judul-valid">Laporan Valid</h2>
+        <p class="section-desc">Laporan yang sudah divalidasi dan sedang ditangani.</p>
+
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th scope="col">Kode</th>
+                <th scope="col">Lantai</th>
+                <th scope="col">Ruang</th>
+                <th scope="col">Benda rusak</th>
+                <th scope="col">Deskripsi</th>
+                <th scope="col">Prioritas</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Aksi</span></th>
+              </tr>
+            </thead>
+            <!-- Diisi JavaScript -->
+            <tbody id="daftar-valid"></tbody>
+          </table>
+          <p class="list-loading" id="loading-valid" role="status">Memuat laporan...</p>
+          <p class="empty-state" id="kosong-valid" role="status" hidden>Belum ada laporan yang divalidasi.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═════════ DETAIL LAPORAN (dipakai untuk kedua tabel) ═════════ -->
+    <section class="detail-section" id="panel-detail" aria-labelledby="judul-detail" hidden>
+      <h2 id="judul-detail">Detail laporan</h2>
+
+      <div class="row">
+        <div class="field">
+          <span class="detail-label">Kode laporan</span>
+          <p class="kode-laporan" id="hasil-kode-unik">-</p>
+        </div>
+        <div class="field">
+          <span class="detail-label">Status</span>
+          <div class="badge-group">
+            <span class="status-badge" id="status-terkini">-</span>
+            <!-- Hanya tampil untuk laporan yang sudah divalidasi -->
+            <span class="prioritas-badge" id="hasil-prioritas" hidden></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-content-section">
+        <h3>Informasi laporan</h3>
+        <dl class="report-details">
+          <div class="row">
+            <div class="detail-item">
+              <dt>Kategori fasilitas</dt>
+              <dd id="hasil-kategori">-</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nama fasilitas</dt>
+              <dd id="hasil-fasilitas">-</dd>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="detail-item">
+              <dt>Lokasi</dt>
+              <dd id="hasil-lokasi">-</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Tanggal laporan</dt>
+              <dd id="hasil-tanggal">-</dd>
+            </div>
+          </div>
+
+          <div class="detail-item detail-description">
+            <dt>Deskripsi kerusakan</dt>
+            <dd id="hasil-deskripsi">-</dd>
+          </div>
+
+          <div class="detail-item">
+            <dt>Foto bukti</dt>
+            <dd><div class="galeri" id="hasil-foto"></div></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="detail-content-section">
+        <h3>Identitas pelapor</h3>
+        <dl class="report-details">
+          <div class="detail-item">
+            <dt>Nama</dt>
+            <dd id="hasil-nama">-</dd>
+          </div>
+
+          <div class="row">
+            <div class="detail-item">
+              <dt>NIM/NIP</dt>
+              <dd id="hasil-nim-nip">-</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nomor WhatsApp</dt>
+              <dd id="hasil-wa">-</dd>
+            </div>
+          </div>
+        </dl>
+        <button type="button" class="link-serupa" id="lihat-serupa-btn">Lihat laporan serupa</button>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" class="btn btn-ghost" id="kembali-ke-daftar-btn">Kembali</button>
+        <button type="button" class="btn btn-danger" id="hapus-detail-btn">Hapus</button>
+        <!-- Teks diganti JS: "Validasi laporan" atau "Update status" -->
+        <button type="button" class="btn btn-primary" id="aksi-utama-btn">Validasi laporan</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═════════ DIALOG: VALIDASI LAPORAN (terima / tolak) ═════════ -->
+  <dialog id="dialog-validasi" aria-labelledby="judul-dialog-validasi">
+    <form id="form-validasi" method="dialog">
+      <h3 id="judul-dialog-validasi">Validasi laporan</h3>
+      <p class="dialog-kode" data-kode-dialog></p>
+
+      <fieldset class="pilihan">
+        <legend class="sr-only">Keputusan</legend>
+        <label class="opsi"><input type="radio" name="keputusan" value="terima" required /><span>Terima</span></label>
+        <label class="opsi"><input type="radio" name="keputusan" value="tolak" /><span>Tolak</span></label>
+      </fieldset>
+
+      <!-- Tampil hanya kalau pilih Terima -->
+      <div class="field-form" id="blok-terima" hidden>
+        <label for="validasi-prioritas">Prioritas perbaikan</label>
+        <select id="validasi-prioritas" name="prioritas">
+          <option value="">Pilih prioritas</option>
+          <option value="Kritis">Kritis</option>
+          <option value="Tinggi">Tinggi</option>
+          <option value="Normal">Normal</option>
+        </select>
+        <p class="dialog-note">
+          <strong>Kritis:</strong> bahaya keselamatan (target 2 jam).
+          <strong>Tinggi:</strong> mengganggu kuliah (1x24 jam).
+          <strong>Normal:</strong> tidak mendesak (3–7 hari).
+        </p>
+      </div>
+
+      <!-- Tampil hanya kalau pilih Tolak -->
+      <div class="field-form" id="blok-tolak" hidden>
+        <label for="validasi-alasan">Alasan penolakan</label>
+        <textarea id="validasi-alasan" name="alasan" rows="4" maxlength="500" placeholder="Jelaskan kenapa laporan ini ditolak"></textarea>
+      </div>
+
+      <p class="dialog-note">Pelapor akan diberi tahu lewat WhatsApp.</p>
+      <p class="form-error" id="error-validasi" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-tutup>Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ═════════ DIALOG: UPDATE STATUS ═════════ -->
+  <dialog id="dialog-update" aria-labelledby="judul-dialog-update">
+    <form id="form-update" method="dialog">
+      <h3 id="judul-dialog-update">Update status</h3>
+      <p class="dialog-kode" data-kode-dialog></p>
+
+      <div class="field-form">
+        <label for="update-status">Status baru</label>
+        <select id="update-status" name="status" required>
+          <option value="">Pilih status baru</option>
+          <option value="Menunggu Teknisi">Menunggu Teknisi</option>
+          <option value="Dijadwalkan">Dijadwalkan</option>
+          <option value="Sedang Diperbaiki">Sedang Diperbaiki</option>
+          <option value="Menunggu Sparepart">Menunggu Sparepart</option>
+          <option value="Menunggu Pihak Ketiga">Menunggu Pihak Ketiga</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+
+      <div class="field-form">
+        <label for="update-catatan">Catatan <span class="opsional">(opsional)</span></label>
+        <textarea id="update-catatan" name="catatan" rows="3" maxlength="500" placeholder="Misalnya: teknisi dijadwalkan besok pagi"></textarea>
+      </div>
+
+      <p class="dialog-note">Pelapor akan diberi tahu lewat WhatsApp.</p>
+      <p class="form-error" id="error-update" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-tutup>Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ═════════ DIALOG: HAPUS LAPORAN ═════════ -->
+  <dialog id="dialog-hapus" aria-labelledby="judul-dialog-hapus">
+    <form id="form-hapus" method="dialog">
+      <h3 id="judul-dialog-hapus">Hapus laporan?</h3>
+      <p class="dialog-kode" data-kode-dialog></p>
+      <p class="dialog-note">Laporan beserta foto buktinya akan dihapus permanen dan tidak bisa dikembalikan.</p>
+      <p class="form-error" id="error-hapus" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-tutup>Batal</button>
+        <button type="submit" class="btn btn-danger-solid">Hapus laporan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ═════════ DIALOG: LAPORAN SERUPA ═════════ -->
+  <dialog id="dialog-serupa" class="dialog-lebar" aria-labelledby="judul-dialog-serupa">
+    <h3 id="judul-dialog-serupa">Laporan serupa</h3>
+    <p class="dialog-kode" data-kode-dialog></p>
+
+    <p class="list-loading" id="loading-serupa" role="status" hidden>Memuat laporan serupa...</p>
+    <p class="empty-state" id="kosong-serupa" role="status" hidden>Tidak ada laporan serupa.</p>
+    <!-- Diisi JavaScript -->
+    <ul class="daftar-serupa" id="daftar-serupa" hidden></ul>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-tutup>Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- Pesan singkat setelah aksi berhasil / gagal -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer>
+    &copy; <span id="year"></span> Benerin Donk
+  </footer>
+
+  <script src="boardadm.js"></script>
+</body>
+</html>
