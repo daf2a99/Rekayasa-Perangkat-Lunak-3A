@@ -238,6 +238,8 @@ app.get("/api/laporan/:kode", async (req, res) => {
   }
 });
 
+app.use("/api/admin", require("./admin-routes"));
+
 /* ── Jalankan server + cek koneksi MySQL ── */
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
