@@ -31,16 +31,21 @@ applyTheme();
 
 /* ═════════════════════════════════════════════════════════
    LAPORAN ADMIN
-   Endpoint yang dipakai (dibuat nanti di server.js):
-   GET    /api/admin/laporan?tahap=masuk|valid
-   GET    /api/admin/laporan/:kode
-   POST   /api/admin/laporan/:kode/validasi   { keputusan, prioritas, alasan }
+   Endpoint yang dipakai (ada di admin-routes.js):
+   GET    /api/admin/laporan/menunggu         tabel laporan masuk
+   GET    /api/admin/laporan/valid            tabel laporan valid
+   GET    /api/admin/laporan/:kode            detail
+   GET    /api/admin/laporan/:kode/serupa     daftar laporan serupa
+   GET    /api/admin/foto/:id                 foto bukti
+   POST   /api/admin/laporan/:kode/verifikasi { keputusan, prioritas, alasan }
    POST   /api/admin/laporan/:kode/status     { status, catatan }
    DELETE /api/admin/laporan/:kode
    ═════════════════════════════════════════════════════════ */
 
 const $ = (id) => document.getElementById(id);
 const API = "/api/admin/laporan";
+// alamat tabel: "masuk" = menunggu verifikasi, "valid" = sudah diverifikasi
+const URL_DAFTAR = { masuk: `${API}/menunggu`, valid: `${API}/valid` };
 
 // laporan yang sedang dibuka di panel detail: { kode, tahap, status }
 let aktif = null;
@@ -84,16 +89,21 @@ function tampilToast(pesan, jenis = "ok") {
   toast.dataset.jenis = jenis;
   toast.hidden = false;
   clearTimeout(timerToast);
-  timerToast = setTimeout(() => (toast.hidden = true), 3500);
+  timerToast = setTimeout(() => (toast.hidden = true), jenis === "error" ? 6000 : 3500);
 }
 
 // toast setelah status berubah; beri peringatan kalau WhatsApp ke pelapor gagal terkirim
+// server mengirim wa_gagal (jumlah yang gagal) dan wa_total (jumlah pelapor yang dihubungi)
 function tampilHasil(pesan, hasil) {
-  if (hasil && hasil.wa_terkirim === false) {
-    tampilToast(pesan + " Namun WhatsApp ke pelapor gagal terkirim.", "error");
-  } else {
-    tampilToast(pesan);
-  }
+  const gagal = (hasil && hasil.wa_gagal) || 0;
+  if (gagal === 0) return tampilToast(pesan + ".");
+
+  const total = hasil.wa_total || gagal;
+  const info =
+    gagal >= total
+      ? "namun gagal mengirim notifikasi WhatsApp ke pelapor."
+      : `namun gagal mengirim notifikasi WhatsApp ke ${gagal} dari ${total} pelapor.`;
+  tampilToast(`${pesan}, ${info}`, "error");
 }
 
 function isiTeks(id, nilai) {
@@ -171,7 +181,7 @@ async function muatDaftar(tahap) {
   tbody.replaceChildren();
 
   try {
-    const data = await request(`${API}?tahap=${tahap}`);
+    const data = await request(URL_DAFTAR[tahap]);
     tbody.replaceChildren(...data.map((item) => buatBaris(item, tahap === "valid")));
     kosong.hidden = data.length > 0;
   } catch (e) {
@@ -205,7 +215,7 @@ function tampilkanDaftar() {
 async function bukaDetail(kode, tahap) {
   try {
     const d = await request(urlLaporan(kode));
-    aktif = { kode: d.kode_unik, tahap, status: d.status_terkini };
+    aktif = { kode: d.kode_unik, tahap, status: d.status_terkini, kodeInduk: d.kode_induk };
 
     isiTeks("hasil-kode-unik", d.kode_unik);
     isiTeks("hasil-kategori", d.kelompok);
@@ -218,9 +228,9 @@ async function bukaDetail(kode, tahap) {
         : ""
     );
     isiTeks("hasil-deskripsi", d.deskripsi);
-    isiTeks("hasil-nama", d.nama);
-    isiTeks("hasil-nim-nip", d.nip_nim);
-    isiTeks("hasil-wa", d.no_wa);
+    isiTeks("hasil-nama", d.pelapor.nama);
+    isiTeks("hasil-nim-nip", d.pelapor.nip_nim);
+    isiTeks("hasil-wa", d.pelapor.no_wa);
     $("lihat-serupa-btn").textContent =
       d.jumlah_serupa > 0 ? `Lihat laporan serupa (${d.jumlah_serupa})` : "Lihat laporan serupa";
 
@@ -245,7 +255,8 @@ async function bukaDetail(kode, tahap) {
       kosong.textContent = "Tidak ada foto.";
       galeri.append(kosong);
     }
-    foto.forEach((src, i) => {
+    foto.forEach((idFoto, i) => {
+      const src = `/api/admin/foto/${idFoto}`; // server hanya mengirim id foto
       const a = document.createElement("a");
       a.href = src;
       a.target = "_blank";
@@ -257,6 +268,13 @@ async function bukaDetail(kode, tahap) {
       a.append(img);
       galeri.append(a);
     });
+
+    // laporan yang tergabung ke laporan lain hanya bisa diproses lewat laporan utamanya
+    const tergabung = Boolean(d.kode_induk);
+    $("catatan-induk").hidden = !tergabung;
+    $("ke-induk-btn").textContent = d.kode_induk || "";
+    $("aksi-utama-btn").hidden = tergabung;
+    $("hapus-detail-btn").hidden = tergabung;
 
     // tombol utama menyesuaikan tabel asal
     $("aksi-utama-btn").textContent = tahap === "masuk" ? "Validasi laporan" : "Update status";
@@ -270,6 +288,7 @@ async function bukaDetail(kode, tahap) {
 }
 
 $("kembali-ke-daftar-btn").addEventListener("click", tampilkanDaftar);
+$("ke-induk-btn").addEventListener("click", () => aktif && aktif.kodeInduk && bukaDetail(aktif.kodeInduk, aktif.tahap));
 $("hapus-detail-btn").addEventListener("click", () => aktif && bukaDialogHapus(aktif.kode));
 $("aksi-utama-btn").addEventListener("click", () => {
   if (!aktif) return;
@@ -343,7 +362,7 @@ formValidasi.addEventListener("submit", (e) => {
   const keputusan = formValidasi.keputusan.value;
 
   kirimForm(formValidasi, "error-validasi", async () => {
-    const hasil = await request(urlLaporan(kode) + "/validasi", {
+    const hasil = await request(urlLaporan(kode) + "/verifikasi", {
       method: "POST",
       body: {
         keputusan,
@@ -353,7 +372,7 @@ formValidasi.addEventListener("submit", (e) => {
     });
     tampilkanDaftar();
     await muatSemua();
-    tampilHasil(keputusan === "terima" ? "Laporan divalidasi." : "Laporan ditolak.", hasil);
+    tampilHasil(keputusan === "terima" ? "Berhasil memvalidasi laporan" : "Berhasil menolak laporan", hasil);
   });
 });
 
@@ -364,10 +383,7 @@ const formUpdate = $("form-update");
 
 function bukaDialogUpdate() {
   formUpdate.reset();
-  // pilih status saat ini kalau ada di daftar; kalau tidak ada (mis. "Divalidasi"), kembali ke "Pilih status baru"
-  const pilihanStatus = $("update-status");
-  pilihanStatus.value = aktif.status;
-  if (pilihanStatus.selectedIndex === -1) pilihanStatus.selectedIndex = 0;
+  $("update-status").selectedIndex = 0; // "Pilih status baru"
   tampilError("error-update", "");
   isiKodeDialog(dialogUpdate, aktif.kode);
   dialogUpdate.showModal();
@@ -387,7 +403,7 @@ formUpdate.addEventListener("submit", (e) => {
     });
     tampilkanDaftar();
     await muatSemua();
-    tampilHasil("Status laporan diperbarui.", hasil);
+    tampilHasil("Berhasil update status", hasil);
   });
 });
 
@@ -430,7 +446,7 @@ function buatItemSerupa(item) {
   const kode = document.createElement("span");
   kode.className = "serupa-kode";
   kode.textContent = item.kode_unik;
-  atas.append(kode, buatBadge("status-badge", "status", item.status_terkini));
+  atas.append(kode);
 
   const meta = document.createElement("p");
   meta.className = "serupa-meta";
@@ -490,6 +506,15 @@ $("daftar-serupa").addEventListener("click", (e) => {
   if (!tombol || !aktif) return;
   dialogSerupa.close();
   bukaDetail(tombol.dataset.kode, aktif.tahap);
+});
+
+/* ── Profil admin: klik foto/nama = dialog foto besar ── */
+const dialogProfil = document.getElementById("dialog-profil");
+document.getElementById("profil-btn").addEventListener("click", () => dialogProfil.showModal());
+document.getElementById("tutup-profil").addEventListener("click", () => dialogProfil.close());
+// klik di luar kotak (area gelap) juga menutup
+dialogProfil.addEventListener("click", (e) => {
+  if (e.target === dialogProfil) dialogProfil.close();
 });
 
 /* ── Mulai ── */
