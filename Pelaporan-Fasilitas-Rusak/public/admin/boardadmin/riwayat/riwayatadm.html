@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat Admin - Benerin Donk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="riwayatadm.css" />
+  <link rel="icon" type="image/jpeg" href="../../../logo.jpeg" />
+</head>
+<body class="light">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <a href="../../../landing/landing.html">
+        <img src="../../../logo-nobg.png" alt="Logo Benerin Donk" />
+      </a>
+      <span>Benerin<span class="accent"> Donk...</span></span>
+    </div>
+
+    <div class="header-aksi">
+      <button type="button" class="profil-btn" id="profil-btn" aria-haspopup="dialog" aria-label="Lihat profil admin">
+        <!-- boardadm.html: ../../admin-pp.jpg | riwayatadm.html: ../../../admin-pp.jpg -->
+        <img class="profil-foto" src="../../../mambo.jpg" alt="" onerror="this.style.visibility='hidden'" />
+        <span class="profil-nama">Admin</span>
+      </button>
+
+      <button class="theme-toggle" id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGASI -->
+  <nav class="navbar" aria-label="Navigasi admin">
+    <ul>
+      <li><a href="../boardadm.html">Home</a></li>
+      <li><a href="riwayatadm.html" aria-current="page">Riwayat</a></li>
+    </ul>
+  </nav>
+
+  <main class="page-container">
+    <section class="list-section" aria-labelledby="judul-riwayat">
+      <h2 id="judul-riwayat">Riwayat Perubahan</h2>
+      <p class="section-desc">Setiap perubahan status yang dilakukan admin, dari yang terbaru. Menampilkan maksimal 30 data terakhir.</p>
+
+      <div class="table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th scope="col">Waktu</th>
+              <th scope="col">Kode</th>
+              <th scope="col">Lantai</th>
+              <th scope="col">Ruang</th>
+              <th scope="col">Benda rusak</th>
+              <th scope="col">Status</th>
+              <th scope="col">Catatan</th>
+            </tr>
+          </thead>
+          <!-- Diisi JavaScript -->
+          <tbody id="daftar-riwayat"></tbody>
+        </table>
+        <p class="list-loading" id="loading-riwayat" role="status">Memuat riwayat...</p>
+        <p class="empty-state" id="kosong-riwayat" role="status" hidden>Belum ada perubahan yang tercatat.</p>
+      </div>
+    </section>
+  </main>
+
+  <!--pp-->
+  <dialog id="dialog-profil" class="dialog-profil" aria-labelledby="judul-profil">
+    <div class="dialog-isi">
+      <h3 id="judul-profil" class="sr-only">Profil admin</h3>
+      <img class="profil-besar" src="../../../mambo.jpg" alt="Foto profil admin" onerror="this.style.visibility='hidden'" />
+      <p class="profil-keterangan">
+        Ini adalah profile picture yang diberikan oleh pembuat website ini dan Anda tidak bisa mengubahnya sembarangan.
+      </p>
+      <button type="button" class="btn btn-ghost" id="tutup-profil">Tutup</button>
+    </div>
+  </dialog>
+
+  <footer>
+    &copy; <span id="year"></span> Benerin Donk
+  </footer>
+
+  <script src="riwayatadm.js"></script>
+</body>
+</html>
