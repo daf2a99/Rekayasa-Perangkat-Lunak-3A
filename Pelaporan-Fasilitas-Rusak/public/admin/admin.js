@@ -1,12 +1,10 @@
-// Halaman tujuan setelah login berhasil (placeholder, ganti saat halamannya sudah ada)
-const HALAMAN_TUJUAN = "example.html";
+const HALAMAN_TUJUAN = "boardadmin/boardadm.html"; 
+const MODE_DEMO = false;
 
 // MODE_DEMO = true  -> login dicek di browser memakai AKUN_DEMO di bawah (hanya untuk uji tampilan)
 // MODE_DEMO = false -> login dikirim ke backend lewat API_LOGIN_URL
 // PENTING: ubah ke false dan hapus AKUN_DEMO sebelum website dipakai sungguhan,
 // karena kode JavaScript bisa dibaca siapa saja yang membuka website.
-const MODE_DEMO = true;
-const AKUN_DEMO = { username: "admin", password: "admin123" };
 
 // Alamat endpoint backend untuk memeriksa login (isi saat backend sudah ada)
 const API_LOGIN_URL = "/api/admin/login";
