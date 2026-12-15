@@ -214,7 +214,11 @@ app.get("/api/laporan/:kode", async (req, res) => {
   try {
     const [hasil] = await pool.execute(
       `SELECT l.id_laporan, l.kode_unik, l.deskripsi, l.status_terkini, l.tanggal_lapor,
-              r.lantai, r.ruang, k.kelompok, k.nama_kategori AS benda
+              r.lantai, r.ruang, k.kelompok, k.nama_kategori AS benda,
+              (SELECT COUNT(*) FROM laporan s
+                WHERE s.id_laporan <> l.id_laporan
+                  AND COALESCE(l.id_laporan_induk, l.id_laporan) IN (s.id_laporan, s.id_laporan_induk)
+              ) AS jumlah_serupa
        FROM laporan l
        JOIN ruangan r ON r.id_lokasi = l.id_lokasi
        JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
@@ -238,7 +242,28 @@ app.get("/api/laporan/:kode", async (req, res) => {
   }
 });
 
+/* ── 6. Laporan serupa dengan satu laporan (untuk pop-up di halaman riwayat pelapor) ──
+   Laporan serupa = laporan lain yang digabung ke tiket yang sama (induknya + laporan lain di bawah induk itu).
+   Sengaja TIDAK mengirim nama, nip_nim, atau no_wa pelapor. */
+app.get("/api/laporan/:kode/serupa", async (req, res) => {
+  try {
+    const [baris] = await pool.execute(
+      `SELECT s.kode_unik, r.lantai, r.ruang, s.deskripsi, s.status_terkini, s.tanggal_lapor
+       FROM laporan l
+       JOIN laporan s ON s.id_laporan <> l.id_laporan
+                     AND COALESCE(l.id_laporan_induk, l.id_laporan) IN (s.id_laporan, s.id_laporan_induk)
+       JOIN ruangan r ON r.id_lokasi = s.id_lokasi
+       WHERE l.kode_unik = ?
+       ORDER BY s.tanggal_lapor, s.id_laporan`, [req.params.kode]);
+    res.json(baris);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ pesan: "Gagal memuat laporan serupa." });
+  }
+});
+
 require("./admin-routes")(app, pool);
+require("./pemimpin-routes")(app, pool);
 
 /* ── Jalankan server + cek koneksi MySQL ── */
 const PORT = process.env.PORT || 3000;
