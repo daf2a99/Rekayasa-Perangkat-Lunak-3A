@@ -517,5 +517,20 @@ dialogProfil.addEventListener("click", (e) => {
   if (e.target === dialogProfil) dialogProfil.close();
 });
 
+/* ── Tombol keluar: hapus sesi di server, lalu kembali ke halaman login ── */
+const tombolKeluar = document.getElementById("logout-btn");
+tombolKeluar.addEventListener("click", async () => {
+  tombolKeluar.disabled = true;
+  try {
+    const res = await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
+    // 401 = sesi sudah habis, tetap dianggap berhasil keluar
+    if (!res.ok && res.status !== 401) throw new Error("gagal");
+    window.location.replace("../admin.html"); // replace: halaman ini tidak bisa dibuka lagi dengan tombol Back
+  } catch (e) {
+    tombolKeluar.disabled = false;
+    alert("Gagal keluar. Coba lagi.");
+  }
+});
+
 /* ── Mulai ── */
 muatSemua();

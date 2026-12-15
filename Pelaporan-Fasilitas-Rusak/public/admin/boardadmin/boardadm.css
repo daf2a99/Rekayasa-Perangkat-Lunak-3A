@@ -770,6 +770,12 @@ footer {
   .logo {
     font-size: 1.3rem;
   }
+  .profil-nama {
+    display: none;
+  }
+  .profil-btn {
+    padding-right: 0.25rem;
+  }
   .detail-section {
     padding: 1.3rem;
   }
@@ -859,10 +865,51 @@ dialog.dialog-profil::backdrop {
   * {
     transition: none !important;
   }
-  .profil-nama {
-    display: none;
+}
+
+/* ───────── TOMBOL KELUAR (paling kanan di header) ───────── */
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 40px;
+  padding: 0 0.95rem;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.logout-btn:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.logout-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.logout-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 650px) {
+  /* di HP tombol hanya ikon, supaya header tidak sesak */
+  .logout-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
   }
-  .profil-btn {
-    padding-right: 0.25rem;
+  .logout-btn span {
+    display: none;
   }
 }

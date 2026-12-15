@@ -39,6 +39,13 @@
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
       </button>
+      <button class="logout-btn" id="logout-btn" type="button" aria-label="Keluar dari akun admin">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5M21 12H9" />
+        </svg>
+        <span>Keluar</span>
+      </button>
     </div>
   </header>
 
@@ -52,7 +59,7 @@
 
   <main class="page-container">
 
-    <!-- ═════════ DAFTAR LAPORAN (dua tabel) ═════════ -->
+    <!--DAFTAR LAPORAN (dua tabel)-->
     <div id="panel-daftar">
 
       <!-- Laporan masuk: menunggu validasi -->
@@ -109,7 +116,7 @@
       </section>
     </div>
 
-    <!-- ═════════ DETAIL LAPORAN (dipakai untuk kedua tabel) ═════════ -->
+    <!--DETAIL LAPORAN (dipakai untuk kedua tabel)-->
     <section class="detail-section" id="panel-detail" aria-labelledby="judul-detail" hidden>
       <h2 id="judul-detail">Detail laporan</h2>
 
@@ -202,7 +209,7 @@
 
   </main>
 
-  <!-- ═════════ DIALOG: VALIDASI LAPORAN (terima / tolak) ═════════ -->
+  <!--DIALOG: VALIDASI LAPORAN (terima / tolak) -->
   <dialog id="dialog-validasi" aria-labelledby="judul-dialog-validasi">
     <form id="form-validasi" method="dialog">
       <h3 id="judul-dialog-validasi">Validasi laporan</h3>
@@ -246,7 +253,7 @@
     </form>
   </dialog>
 
-  <!-- ═════════ DIALOG: UPDATE STATUS ═════════ -->
+  <!--DIALOG: UPDATE STATUS-->
   <dialog id="dialog-update" aria-labelledby="judul-dialog-update">
     <form id="form-update" method="dialog">
       <h3 id="judul-dialog-update">Update status</h3>
@@ -278,7 +285,7 @@
     </form>
   </dialog>
 
-  <!-- ═════════ DIALOG: HAPUS LAPORAN ═════════ -->
+  <!--DIALOG: HAPUS LAPORAN-->
   <dialog id="dialog-hapus" aria-labelledby="judul-dialog-hapus">
     <form id="form-hapus" method="dialog">
       <h3 id="judul-dialog-hapus">Hapus laporan?</h3>
@@ -293,7 +300,7 @@
     </form>
   </dialog>
 
-  <!-- ═════════ DIALOG: LAPORAN SERUPA ═════════ -->
+  <!--DIALOG: LAPORAN SERUPA-->
   <dialog id="dialog-serupa" class="dialog-lebar" aria-labelledby="judul-dialog-serupa">
     <h3 id="judul-dialog-serupa">Laporan serupa</h3>
     <p class="dialog-kode" data-kode-dialog></p>
@@ -315,7 +322,7 @@
   <!--pp-->
   <dialog id="dialog-profil" class="dialog-profil" aria-labelledby="judul-profil">
     <div class="dialog-isi">
-      <h3 id="judul-profil" class="sr-only">Profil admin</h3>
+      <h3 id="judul-profil" class="sr-only">Profil Admin</h3>
       <img class="profil-besar" src="../../mambo.jpg" alt="Foto profil admin" onerror="this.style.visibility='hidden'" />
       <p class="profil-keterangan">
         Ini adalah profile picture yang diberikan oleh pembuat website ini dan Anda tidak bisa mengubahnya sembarangan.
