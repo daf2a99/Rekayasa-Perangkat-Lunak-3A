@@ -1,15 +1,10 @@
-// Halaman tujuan setelah login berhasil (placeholder, ganti saat halamannya sudah ada)
-const HALAMAN_TUJUAN = "example.html";
+// Halaman tujuan setelah login berhasil (relatif terhadap halaman login ini)
+const HALAMAN_TUJUAN = "boardpem/boardpem.html";
 
-// MODE_DEMO = true  -> login dicek di browser memakai AKUN_DEMO di bawah (hanya untuk uji tampilan)
-// MODE_DEMO = false -> login dikirim ke backend lewat API_LOGIN_URL
-// PENTING: ubah ke false dan hapus AKUN_DEMO sebelum website dipakai sungguhan,
+// Alamat endpoint backend untuk memeriksa login (pemimpin-routes.js)
+// Username dan password TIDAK disimpan di sini: yang benar ada di file .env server,
 // karena kode JavaScript bisa dibaca siapa saja yang membuka website.
-const MODE_DEMO = true;
-const AKUN_DEMO = { username: "admin", password: "admin123" };
-
-// Alamat endpoint backend untuk memeriksa login (isi saat backend sudah ada)
-const API_LOGIN_URL = "/api/admin/login";
+const API_LOGIN_URL = "/api/pemimpin/login";
 
 // Batas percobaan salah sebelum tombol dikunci sementara.
 // Ini hanya pengaman tampilan; pembatasan yang sebenarnya harus ada di backend.
@@ -93,21 +88,8 @@ inputPass.addEventListener("input", bersihkanError);
 /* PEMERIKSAAN LOGIN
    Mengembalikan { ok: true } jika berhasil,
    atau { ok: false, pesan: "..." } jika gagal.
-   Bagian ini satu-satunya yang perlu diganti saat backend siap.*/
-const jeda = (ms) => new Promise((selesai) => setTimeout(selesai, ms));
-
+   Username dan password dicocokkan di server, bukan di browser.*/
 async function periksaLogin(username, password) {
-  // Mode demo: cocokkan dengan akun contoh (jeda kecil meniru waktu tunggu server)
-  if (MODE_DEMO) {
-    await jeda(600);
-    const cocok =
-      username === AKUN_DEMO.username && password === AKUN_DEMO.password;
-    return cocok
-      ? { ok: true }
-      : { ok: false, pesan: "Username atau password salah." };
-  }
-
-  // Mode backend: kirim username dan password ke server
   try {
     const respons = await fetch(API_LOGIN_URL, {
       method: "POST",
@@ -117,7 +99,7 @@ async function periksaLogin(username, password) {
     });
 
     if (respons.ok) return { ok: true };
-    if (respons.status === 401) {
+    if (respons.status === 400 || respons.status === 401) {
       return { ok: false, pesan: "Username atau password salah." };
     }
     if (respons.status === 429) {
@@ -191,15 +173,8 @@ form.addEventListener("submit", async (event) => {
 
   const hasil = await periksaLogin(username, password);
 
-  // 3a. Berhasil: tandai login lalu pindah ke halaman tujuan
+  // 3a. Berhasil: status login sudah disimpan server lewat cookie sesi, langsung pindah halaman
   if (hasil.ok) {
-    try {
-      // Penanda sementara untuk mode demo. Saat memakai backend, status login
-      // disimpan server lewat cookie sesi, dan halaman tujuan wajib memeriksanya di server.
-      sessionStorage.setItem("adminLogin", "true");
-    } catch (e) {
-      // abaikan jika penyimpanan diblokir
-    }
     window.location.href = HALAMAN_TUJUAN;
     return;
   }
@@ -218,5 +193,3 @@ form.addEventListener("submit", async (event) => {
   tampilkanError(hasil.pesan, inputPass);
   inputPass.focus();
 });
-
-

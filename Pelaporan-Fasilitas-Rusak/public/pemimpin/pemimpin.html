@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portal Admin — Benerin Donk...</title>
+    <title>Portal Pemimpin - Benerin Donk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,13 +11,15 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="pemimpin.css?v=3" />
-    <link rel="icon" type="image/png" href="../logo.jpeg"/>
+    <link rel="icon" type="image/jpeg" href="../logo.jpeg" />
   </head>
 
   <body class="light">
     <header>
       <div class="logo">
-        <img src="../logo-nobg.png" alt="Logo Benerin Donk" />
+        <a href="../landing/landing.html">
+          <img src="../logo-nobg.png" alt="Logo Benerin Donk" />
+        </a>
         <span>Benerin<span class="accent"> Donk...</span></span>
       </div>
 
@@ -30,12 +32,11 @@
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
       </button>
-      
     </header>
 
     <main>
       <div class="card login-card">
-        <!-- card utama -->
+        <!-- Kartu utama -->
         <div class="login-header">
           <span class="login-icon" aria-hidden="true">
             <img src="../logo-nobg.png" alt="Logo Benerin Donk"/>
@@ -49,8 +50,8 @@
         <!--
           FORM LOGIN
           - Dibungkus <form> supaya tombol Enter otomatis mengirim form.
-          - novalidate: validasi kolom kosong ditangani admin.js agar pesannya seragam.
-          - Pengiriman form ditangani di admin.js (event "submit").
+          - novalidate: validasi kolom kosong ditangani pemimpin.js agar pesannya seragam.
+          - Pengiriman form ditangani di pemimpin.js (event "submit").
         -->
 
         <form id="login-form" novalidate>
@@ -62,6 +63,8 @@
               class="form-input"
               placeholder="Masukkan username"
               autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
               required
             />
           </div>
@@ -77,7 +80,7 @@
                 autocomplete="current-password"
                 required/>
 
-              <!-- Tombol mata (admin.js) -->
+              <!-- Tombol mata (pemimpin.js) -->
 
               <button
                     type="button"
@@ -100,7 +103,7 @@
             </div>
           </div>
 
-          <!-- Tempat pesan error (kolom kosong, password salah, dll). Diisi oleh admin.js -->
+          <!-- Tempat pesan error (kolom kosong, password salah, dll). Diisi oleh pemimpin.js -->
           <p class="form-error" id="login-error" role="alert" hidden></p>
 
           <button type="submit" class="btn btn-primary" id="login-btn">Masuk</button>
@@ -115,7 +118,7 @@
     </main>
 
     <footer>
-      &copy; <span id="year"></span> placeholder
+      &copy; <span id="year"></span> Benerin Donk
     </footer>
 
     <script src="pemimpin.js"></script>
