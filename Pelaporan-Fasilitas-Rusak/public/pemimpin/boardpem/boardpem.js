@@ -277,5 +277,14 @@ async function muatDasbor() {
 
 $("periode").addEventListener("change", muatDasbor);
 
+/* ── Profil pemimpin: klik foto/nama = dialog foto besar ── */
+const dialogProfil = document.getElementById("dialog-profil");
+document.getElementById("profil-btn").addEventListener("click", () => dialogProfil.showModal());
+document.getElementById("tutup-profil").addEventListener("click", () => dialogProfil.close());
+// klik di luar kotak (area gelap) juga menutup
+dialogProfil.addEventListener("click", (e) => {
+  if (e.target === dialogProfil) dialogProfil.close();
+});
+
 /* ── Mulai ── */
 muatDasbor();
