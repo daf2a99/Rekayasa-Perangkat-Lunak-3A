@@ -391,6 +391,47 @@ module.exports = function pasangRuteAdmin(app, pool) {
     })
   );
 
+  // ini untuk memisahkan laporan yang salah digabung. Laporan menjadi tiket sendiri dan kembali ke
+  // status awal (menunggu validasi), karena sebelumnya statusnya hanya mengikuti laporan utama
+  app.post(
+    "/api/admin/laporan/:kode/pisahkan",
+    bungkus(async (req, res) => {
+      const hasil = await transaksi(async (conn) => {
+        const [baris] = await conn.execute(
+          `SELECT l.id_laporan, l.kode_unik, l.id_laporan_induk, i.kode_unik AS kode_induk
+           FROM laporan l LEFT JOIN laporan i ON i.id_laporan = l.id_laporan_induk
+           WHERE l.kode_unik = ? FOR UPDATE`,
+          [req.params.kode]
+        );
+        if (baris.length === 0) throw new Galat(404, "Laporan tidak ditemukan.");
+        const lap = baris[0];
+        if (lap.id_laporan_induk === null) throw new Galat(400, "Laporan ini tidak tergabung ke laporan lain.");
+
+        await conn.execute(
+          `UPDATE laporan
+           SET id_laporan_induk = NULL, skor_kemiripan = NULL,
+               status_terkini = ?, prioritas = NULL, tanggal_validasi = NULL
+           WHERE id_laporan = ?`,
+          [STATUS_AWAL, lap.id_laporan]
+        );
+        const catatan = `Dipisahkan dari laporan ${lap.kode_induk}. Laporan ini akan diverifikasi tersendiri.`;
+        await conn.execute(
+          "INSERT INTO riwayat_status (id_laporan, status, catatan) VALUES (?, ?, ?)",
+          [lap.id_laporan, STATUS_AWAL, catatan]
+        );
+        const [penerima] = await conn.execute(
+          `SELECT l.kode_unik, p.no_wa FROM laporan l JOIN pelapor p ON p.id_pelapor = l.id_pelapor
+           WHERE l.id_laporan = ?`,
+          [lap.id_laporan]
+        );
+        return { penerima, catatan };
+      });
+
+      const wa = await beritahuPelapor(hasil.penerima, STATUS_AWAL, hasil.catatan);
+      res.json({ ok: true, wa_total: wa.total, wa_gagal: wa.gagal });
+    })
+  );
+
   // ini untuk menghapus laporan beserta laporan yang tergabung, riwayat, dan fotonya
   app.delete(
     "/api/admin/laporan/:kode",
