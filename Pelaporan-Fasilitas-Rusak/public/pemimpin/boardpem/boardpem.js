@@ -159,8 +159,9 @@ function gambarChartRating(d) {
   buatChart("rating", {
     type: "bar",
     data: {
-      labels: ["1 ★", "2 ★", "3 ★", "4 ★", "5 ★"],
-      datasets: [{ label: "Jumlah ulasan", data: sebaran, backgroundColor: w.brand, borderRadius: 6, maxBarThickness: 48 }],
+      // 10 batang: 0,5 sampai 5 (kelipatan 0,5)
+      labels: ["0,5", "1", "1,5", "2", "2,5", "3", "3,5", "4", "4,5", "5"].map((n) => n + " ★"),
+      datasets: [{ label: "Jumlah ulasan", data: sebaran, backgroundColor: w.brand, borderRadius: 6, maxBarThickness: 36 }],
     },
     options: {
       responsive: true,

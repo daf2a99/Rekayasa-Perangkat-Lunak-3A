@@ -209,6 +209,20 @@ form.addEventListener("submit", async (e) => {
 
     // berhasil: tampilkan panel sukses beserta kode laporannya
     document.getElementById("kode-unik").textContent = hasil.kode_unik;
+
+    // kalau digabung dengan laporan serupa, beri tahu pelapor (server mengirim digabung dan kode_induk)
+    const catatanGabung = document.getElementById("catatan-gabung");
+    catatanGabung.replaceChildren();
+    if (hasil.digabung && hasil.kode_induk) {
+      const kodeInduk = document.createElement("strong");
+      kodeInduk.textContent = hasil.kode_induk;
+      catatanGabung.append(
+        "Laporan Anda mirip dengan laporan ",
+        kodeInduk,
+        " yang sudah masuk lebih dulu, jadi digabung ke laporan tersebut. Statusnya akan mengikuti laporan itu, dan Anda tetap dikabari lewat WhatsApp."
+      );
+    }
+    catatanGabung.hidden = !(hasil.digabung && hasil.kode_induk);
     panelForm.hidden = true;
     panelSukses.hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -240,6 +254,7 @@ tombolSalin.addEventListener("click", async () => {
 // ini untuk tombol "Lapor Lagi": kosongkan form lalu tampilkan form lagi
 document.getElementById("lapor-lagi-btn").addEventListener("click", () => {
   form.reset();
+  document.getElementById("catatan-gabung").hidden = true;
   panelSukses.hidden = true;
   panelForm.hidden = false;
 });
