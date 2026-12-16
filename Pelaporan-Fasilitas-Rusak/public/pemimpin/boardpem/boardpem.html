@@ -36,6 +36,13 @@
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
             </svg>
         </button>
+      <button class="logout-btn" id="logout-btn" type="button" aria-label="Keluar dari akun pemimpin">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5M21 12H9" />
+        </svg>
+        <span>Keluar</span>
+      </button>
     </div>
 </header>
 
@@ -81,7 +88,7 @@
     </article>
 
     <article class="card card-lebar">
-      <h3>Lokasi dengan kerusakan terbanyak</h3>
+      <h3>Lantai dengan kerusakan terbanyak</h3>
       <p class="chart-ringkas" id="ringkas-lokasi"></p>
       <div class="chart-box"><canvas id="grafik-lokasi"></canvas></div>
       <p class="empty-state" id="kosong-lokasi" hidden>Belum ada data.</p>

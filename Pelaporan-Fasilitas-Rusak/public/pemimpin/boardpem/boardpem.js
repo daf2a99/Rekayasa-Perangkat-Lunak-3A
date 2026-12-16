@@ -176,8 +176,8 @@ function gambarChartRating(d) {
 
 function gambarChartLokasi(d) {
   const lokasi = d.lokasi;
-  $("ringkas-lokasi").textContent = lokasi.length ? `${lokasi.length} ruangan dengan laporan terbanyak` : "";
-  aturTampilan("lokasi", lokasi.length > 0, "Belum ada data lokasi pada periode ini.");
+  $("ringkas-lokasi").textContent = lokasi.length ? `${lokasi.length} lantai, diurutkan dari laporan terbanyak` : "";
+  aturTampilan("lokasi", lokasi.length > 0, "Belum ada data lantai pada periode ini.");
   if (!lokasi.length) return;
 
   const w = ambilWarna();
@@ -188,7 +188,7 @@ function gambarChartLokasi(d) {
       datasets: [{ label: "Jumlah laporan", data: lokasi.map((l) => l.jumlah), backgroundColor: w.brand, borderRadius: 6, maxBarThickness: 32 }],
     },
     options: {
-      indexAxis: "y", // batang mendatar, supaya nama ruangan yang panjang tetap terbaca
+      indexAxis: "y", // batang mendatar, supaya label lantai mudah dibaca
       responsive: true,
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
@@ -284,6 +284,21 @@ document.getElementById("tutup-profil").addEventListener("click", () => dialogPr
 // klik di luar kotak (area gelap) juga menutup
 dialogProfil.addEventListener("click", (e) => {
   if (e.target === dialogProfil) dialogProfil.close();
+});
+
+/* ── Tombol keluar: hapus sesi di server, lalu kembali ke halaman login ── */
+const tombolKeluar = document.getElementById("logout-btn");
+tombolKeluar.addEventListener("click", async () => {
+  tombolKeluar.disabled = true;
+  try {
+    const res = await fetch("/api/pemimpin/logout", { method: "POST", credentials: "same-origin" });
+    // 401 = sesi sudah habis, tetap dianggap berhasil keluar
+    if (!res.ok && res.status !== 401) throw new Error("gagal");
+    window.location.replace("../pemimpin.html"); // replace: halaman ini tidak bisa dibuka lagi dengan tombol Back
+  } catch (e) {
+    tombolKeluar.disabled = false;
+    alert("Gagal keluar. Coba lagi.");
+  }
 });
 
 /* ── Mulai ── */
