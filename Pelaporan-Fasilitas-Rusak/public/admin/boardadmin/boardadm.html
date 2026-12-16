@@ -292,7 +292,12 @@
     <form id="form-hapus" method="dialog">
       <h3 id="judul-dialog-hapus">Hapus laporan?</h3>
       <p class="dialog-kode" data-kode-dialog></p>
-      <p class="dialog-note">Laporan beserta foto buktinya akan dihapus permanen dan tidak bisa dikembalikan.</p>
+      <p class="dialog-note">Laporan beserta foto buktinya akan dihapus permanen dan tidak bisa dikembalikan. Alasan penghapusan akan tercatat di halaman Riwayat.</p>
+
+      <div class="field-form">
+        <label for="hapus-alasan">Alasan penghapusan</label>
+        <textarea id="hapus-alasan" name="alasan" rows="3" required minlength="10" maxlength="300" placeholder="(Minimal 10 karakter)"></textarea>
+      </div>
       <p class="form-error" id="error-hapus" role="alert" hidden></p>
 
       <div class="dialog-actions">

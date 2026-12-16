@@ -40,7 +40,7 @@ applyTheme();
    POST   /api/admin/laporan/:kode/verifikasi { keputusan, prioritas, alasan }
    POST   /api/admin/laporan/:kode/status     { status, catatan }
    POST   /api/admin/laporan/:kode/pisahkan   lepas laporan yang salah digabung
-   DELETE /api/admin/laporan/:kode
+   DELETE /api/admin/laporan/:kode            { alasan } wajib, dicatat di riwayat
    ═════════════════════════════════════════════════════════ */
 
 const $ = (id) => document.getElementById(id);
@@ -419,6 +419,7 @@ let kodeDihapus = null;
 // dipakai dari tombol Hapus di tabel maupun di panel detail
 function bukaDialogHapus(kode) {
   kodeDihapus = kode;
+  formHapus.reset();
   tampilError("error-hapus", "");
   isiKodeDialog(dialogHapus, kode);
   dialogHapus.showModal();
@@ -429,7 +430,7 @@ formHapus.addEventListener("submit", (e) => {
   const kode = kodeDihapus;
 
   kirimForm(formHapus, "error-hapus", async () => {
-    await request(urlLaporan(kode), { method: "DELETE" });
+    await request(urlLaporan(kode), { method: "DELETE", body: { alasan: $("hapus-alasan").value.trim() } });
     if (aktif && aktif.kode === kode) tampilkanDaftar();
     await muatSemua();
     tampilToast("Laporan dihapus.");
