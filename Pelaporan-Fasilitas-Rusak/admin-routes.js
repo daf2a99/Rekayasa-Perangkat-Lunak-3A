@@ -227,21 +227,30 @@ module.exports = function pasangRuteAdmin(app, pool) {
   );
 
   /* ══════════ RIWAYAT ══════════ */
-  // ini untuk halaman riwayat admin: 30 perubahan status terbaru (tiket induk saja,
+  // ini untuk halaman riwayat admin: 30 perubahan terbaru, termasuk laporan yang dihapus (tiket induk saja,
   // karena riwayat laporan serupa hanya salinan dari induknya). Baris awal "Laporan Diterima"
   // dibuat otomatis saat pelapor mengirim, bukan tindakan admin, jadi tidak ditampilkan.
   app.get(
     "/api/admin/riwayat",
     bungkus(async (req, res) => {
       const [baris] = await pool.execute(
-        `SELECT rs.status, rs.catatan, rs.waktu_update,
-                l.kode_unik, r.lantai, r.ruang, k.nama_kategori AS benda
-         FROM riwayat_status rs
-         JOIN laporan l ON l.id_laporan = rs.id_laporan
-         JOIN ruangan r ON r.id_lokasi = l.id_lokasi
-         JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
-         WHERE l.id_laporan_induk IS NULL AND rs.status <> ?
-         ORDER BY rs.waktu_update DESC, rs.id_riwayat DESC
+        `SELECT * FROM (
+           SELECT rs.status, rs.catatan, rs.waktu_update, rs.id_riwayat AS urut,
+                  l.kode_unik, r.lantai, r.ruang, k.nama_kategori AS benda
+           FROM riwayat_status rs
+           JOIN laporan l ON l.id_laporan = rs.id_laporan
+           JOIN ruangan r ON r.id_lokasi = l.id_lokasi
+           JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
+           WHERE l.id_laporan_induk IS NULL AND rs.status <> ?
+           UNION ALL
+           SELECT 'Dihapus' AS status,
+                  CONCAT(h.alasan, IF(h.jumlah_tergabung > 0,
+                         CONCAT(' (beserta ', h.jumlah_tergabung, ' laporan serupa yang tergabung)'), '')) AS catatan,
+                  h.waktu_hapus AS waktu_update, h.id_hapus AS urut,
+                  h.kode_unik, h.lantai, h.ruang, h.benda
+           FROM riwayat_hapus h
+         ) x
+         ORDER BY waktu_update DESC, urut DESC
          LIMIT 30`,
         [STATUS_AWAL]
       );
@@ -432,13 +441,34 @@ module.exports = function pasangRuteAdmin(app, pool) {
     })
   );
 
-  // ini untuk menghapus laporan beserta laporan yang tergabung, riwayat, dan fotonya
+  // ini untuk menghapus laporan beserta laporan yang tergabung, riwayat, dan fotonya.
+  // Alasan wajib diisi dan dicatat di tabel riwayat_hapus (tampil di riwayat admin dan pemimpin)
   app.delete(
     "/api/admin/laporan/:kode",
     bungkus(async (req, res) => {
+      const alasan = String((req.body && req.body.alasan) || "").trim();
+      if (alasan.length < 10 || alasan.length > 300)
+        throw new Galat(400, "Alasan penghapusan harus 10-300 karakter.");
+
       const pathFoto = await transaksi(async (conn) => {
         const tiket = await ambilTiket(conn, req.params.kode);
         const id = tiket.id_laporan;
+
+        // simpan salinan data laporan, karena barisnya sendiri sebentar lagi hilang
+        const [info] = await conn.execute(
+          `SELECT r.lantai, r.ruang, k.nama_kategori AS benda,
+                  (SELECT COUNT(*) FROM laporan s WHERE s.id_laporan_induk = l.id_laporan) AS tergabung
+           FROM laporan l
+           JOIN ruangan r ON r.id_lokasi = l.id_lokasi
+           JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori
+           WHERE l.id_laporan = ?`,
+          [id]
+        );
+        await conn.execute(
+          `INSERT INTO riwayat_hapus (kode_unik, lantai, ruang, benda, alasan, jumlah_tergabung)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [tiket.kode_unik, info[0].lantai, info[0].ruang, info[0].benda, alasan, info[0].tergabung]
+        );
 
         const [foto] = await conn.execute(
           `SELECT f.path_file FROM foto_laporan f
