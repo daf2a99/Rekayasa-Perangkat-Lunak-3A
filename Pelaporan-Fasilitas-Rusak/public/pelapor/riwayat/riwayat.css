@@ -103,7 +103,13 @@ main {
 .status-badge[data-status="Sedang Diperbaiki"] { background: rgba(245, 158, 11, 0.2); color: #b45309; }
 .status-badge[data-status="Selesai"]           { background: rgba(22, 163, 74, 0.18); color: #15803d; }
 .status-badge[data-status="Ditolak"]           { background: var(--danger-soft); color: var(--danger); }
-body.dark .status-badge[data-status="Sedang Diperbaiki"] { color: #fbbf24; }
+/* nama status yang dipakai sekarang */
+.status-badge[data-status="Menunggu Penanganan"] { background: var(--brand-soft); color: var(--brand-text); }
+.status-badge[data-status="Dalam Perbaikan"]     { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+.status-badge[data-status="Menunggu Sparepart"]  { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+body.dark .status-badge[data-status="Sedang Diperbaiki"],
+body.dark .status-badge[data-status="Dalam Perbaikan"],
+body.dark .status-badge[data-status="Menunggu Sparepart"] { color: #fbbf24; }
 body.dark .status-badge[data-status="Selesai"]           { color: #4ade80; }
 
 /* ───────── DETAIL LAPORAN ───────── */
@@ -189,6 +195,149 @@ body.dark #kembali-ke-daftar-btn:hover {
   color: #0f172a;
 }
 
+/* Tombol yang tampil seperti link, membuka dialog laporan serupa */
+.link-serupa {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--brand-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-serupa:hover {
+  color: var(--brand-active);
+}
+body.dark .link-serupa:hover {
+  color: #93c5fd;
+}
+
+
+/* ───────── LAPORAN SERUPA (blok di detail + pop-up) ───────── */
+.serupa-info {
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Semua aturan pop-up dibatasi ke #dialog-serupa supaya tidak bentrok dengan dashboard.css.
+   Jangan beri "display" pada dialog biasa: itu membuatnya selalu tampil. */
+#dialog-serupa {
+  width: min(560px, calc(100% - 2rem));
+  margin: auto;
+  padding: 0;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+#dialog-serupa::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+#dialog-serupa[open] {
+  animation: dialog-masuk 0.15s ease-out;
+}
+@keyframes dialog-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+#dialog-serupa .dialog-isi {
+  padding: 1.6rem;
+}
+#dialog-serupa h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+#dialog-serupa .dialog-kode {
+  margin: 0.15rem 0 1.2rem;
+  font-family: "Oswald", sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--brand-text);
+}
+#dialog-serupa .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.4rem;
+}
+.btn-tutup {
+  padding: 0.6rem 1.15rem;
+  background: transparent;
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-tutup:hover {
+  background: var(--bg3);
+}
+
+.daftar-serupa {
+  margin: 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.daftar-serupa li {
+  border-bottom: 1px solid var(--border);
+}
+.daftar-serupa li:last-child {
+  border-bottom: none;
+}
+.item-serupa {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.item-serupa:hover {
+  background: var(--brand-soft);
+}
+.item-serupa:focus-visible {
+  outline-offset: -2px;
+}
+.serupa-atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.serupa-kode {
+  font-family: "Oswald", sans-serif;
+  letter-spacing: 0.05em;
+  color: var(--brand-text);
+}
+.serupa-meta {
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.serupa-deskripsi {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
 /* ───────── TIMELINE RIWAYAT PERKEMBANGAN ───────── */
 .timeline {
   list-style: none;
@@ -218,6 +367,8 @@ body.dark #kembali-ke-daftar-btn:hover {
 /* Titik status terbaru (paling bawah) terisi warna sesuai statusnya */
 .timeline-item:last-child .timeline-marker                          { background: var(--brand); border-color: var(--brand); }
 .timeline-item[data-status="Sedang Diperbaiki"]:last-child .timeline-marker { background: #f59e0b; border-color: #f59e0b; }
+.timeline-item[data-status="Dalam Perbaikan"]:last-child .timeline-marker,
+.timeline-item[data-status="Menunggu Sparepart"]:last-child .timeline-marker { background: #f59e0b; border-color: #f59e0b; }
 .timeline-item[data-status="Selesai"]:last-child .timeline-marker           { background: #16a34a; border-color: #16a34a; }
 .timeline-item[data-status="Ditolak"]:last-child .timeline-marker           { background: #dc2626; border-color: #dc2626; }
 
@@ -299,7 +450,8 @@ body.dark #kembali-ke-daftar-btn:hover {
 /* Deskripsi panjang dipotong jadi maksimal 2 baris */
 .deskripsi-potong {
   display: -webkit-box;
-  -line-clamp: 2;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--muted);

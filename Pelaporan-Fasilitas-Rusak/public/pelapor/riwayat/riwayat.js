@@ -114,6 +114,97 @@ async function muatDaftar() {
   }
 }
 
+/* ── LAPORAN SERUPA ── */
+const infoSerupa = document.getElementById("serupa-info");
+const tombolSerupa = document.getElementById("lihat-serupa-btn");
+const dialogSerupa = document.getElementById("dialog-serupa");
+const daftarSerupa = document.getElementById("daftar-serupa");
+const loadingSerupa = document.getElementById("loading-serupa");
+const kosongSerupa = document.getElementById("kosong-serupa");
+let kodeAktif = null; // kode laporan yang sedang tampil di panel detail
+
+// ini untuk mengisi blok "Laporan Serupa": jumlahnya, dan tombol hanya muncul kalau ada
+function isiSerupa(jumlah) {
+  const n = Number(jumlah) || 0;
+  infoSerupa.textContent =
+    n > 0 ? `Ada ${n} laporan lain yang serupa dengan laporan ini.` : "Belum ada laporan lain yang serupa.";
+  tombolSerupa.hidden = n === 0;
+}
+
+// ini untuk membuat satu item di pop-up: kode, status, lokasi + tanggal, deskripsi. Semua lewat textContent
+function buatItemSerupa(item) {
+  const li = document.createElement("li");
+
+  const atas = document.createElement("div");
+  atas.className = "serupa-atas";
+  const kode = document.createElement("span");
+  kode.className = "serupa-kode";
+  kode.textContent = item.kode_unik;
+  const badge = document.createElement("span");
+  badge.className = "status-badge";
+  isiBadge(badge, item.status_terkini);
+  atas.append(kode, badge);
+
+  const meta = document.createElement("p");
+  meta.className = "serupa-meta";
+  meta.textContent = `Lantai ${item.lantai}, ${item.ruang}, ${formatTanggal(item.tanggal_lapor)}`;
+
+  const deskripsi = document.createElement("p");
+  deskripsi.className = "serupa-deskripsi";
+  deskripsi.textContent = item.deskripsi;
+
+  // seluruh item bisa diklik: lompat ke detail laporan itu
+  const tombol = document.createElement("button");
+  tombol.type = "button";
+  tombol.className = "item-serupa";
+  tombol.dataset.kode = item.kode_unik;
+  tombol.append(atas, meta, deskripsi);
+  li.append(tombol);
+  return li;
+}
+
+// ini untuk tombol "Lihat laporan serupa": buka pop-up lalu ambil daftarnya dari server
+tombolSerupa.addEventListener("click", async () => {
+  if (!kodeAktif) return;
+  dialogSerupa.querySelector("[data-kode-dialog]").textContent = kodeAktif;
+  daftarSerupa.replaceChildren();
+  daftarSerupa.hidden = true;
+  kosongSerupa.hidden = true;
+  loadingSerupa.hidden = false;
+  dialogSerupa.showModal();
+
+  try {
+    const data = await ambilJson(`/api/laporan/${encodeURIComponent(kodeAktif)}/serupa`);
+    if (data.length === 0) {
+      kosongSerupa.textContent = "Tidak ada laporan serupa.";
+      kosongSerupa.hidden = false;
+    } else {
+      daftarSerupa.replaceChildren(...data.map(buatItemSerupa));
+      daftarSerupa.hidden = false;
+    }
+  } catch (err) {
+    kosongSerupa.textContent = "Laporan serupa gagal dimuat. Coba lagi.";
+    kosongSerupa.hidden = false;
+  } finally {
+    loadingSerupa.hidden = true;
+  }
+});
+
+// ini untuk klik satu laporan serupa: tutup pop-up, buka detail laporan itu
+daftarSerupa.addEventListener("click", (e) => {
+  const tombol = e.target.closest("button[data-kode]");
+  if (!tombol) return;
+  dialogSerupa.close();
+  inputKode.value = tombol.dataset.kode;
+  bukaDetail(tombol.dataset.kode);
+});
+
+// ini untuk menutup pop-up: tombol Tutup, atau klik di area gelap di luar kotak
+document.getElementById("tutup-serupa").addEventListener("click", () => dialogSerupa.close());
+dialogSerupa.addEventListener("click", (e) => {
+  if (e.target === dialogSerupa) dialogSerupa.close();
+});
+
 /* ── DETAIL LAPORAN ── */
 // ini untuk mengisi timeline riwayat: satu titik per perubahan status, urut dari yang paling awal
 function isiTimeline(riwayat) {
@@ -135,6 +226,7 @@ function isiTimeline(riwayat) {
 function tampilkanDetail(d) {
   const isi = (id, nilai) => (document.getElementById(id).textContent = nilai);
 
+  kodeAktif = d.kode_unik;
   isi("hasil-kode-unik", d.kode_unik);
   isiBadge(document.getElementById("status-terkini"), d.status_terkini);
   isi("hasil-kategori", d.kelompok);
@@ -142,6 +234,7 @@ function tampilkanDetail(d) {
   isi("hasil-lokasi", `Lantai ${d.lantai}, ${d.ruang}`);
   isi("hasil-tanggal", formatTanggal(d.tanggal_lapor));
   isi("hasil-deskripsi", d.deskripsi);
+  isiSerupa(d.jumlah_serupa);
   isiTimeline(d.riwayat);
 
   panelDetail.hidden = false;

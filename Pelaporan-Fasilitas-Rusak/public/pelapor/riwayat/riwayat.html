@@ -126,6 +126,13 @@
                 </dl>
             </div>
 
+            <!-- LAPORAN SERUPA: tampil di atas Riwayat Perkembangan -->
+            <div class="detail-content-section" id="blok-serupa">
+                <h3>Laporan Serupa</h3>
+                <p class="serupa-info" id="serupa-info">Belum ada laporan lain yang serupa.</p>
+                <button type="button" class="link-serupa" id="lihat-serupa-btn" hidden>Lihat laporan serupa</button>
+            </div>
+
             <div class="detail-content-section">
                 <h3>Riwayat Perkembangan</h3>
 
@@ -189,6 +196,24 @@
             </template>
         </section>
     </main>
+
+    <!-- ═════════ DIALOG: LAPORAN SERUPA ═════════
+         Sengaja di luar panel detail, supaya tidak ikut tersembunyi bersama panel -->
+    <dialog id="dialog-serupa" class="dialog-lebar" aria-labelledby="judul-dialog-serupa">
+        <div class="dialog-isi">
+            <h3 id="judul-dialog-serupa">Laporan serupa</h3>
+            <p class="dialog-kode" data-kode-dialog></p>
+
+            <p class="list-loading" id="loading-serupa" role="status" hidden>Memuat laporan serupa...</p>
+            <p class="empty-state" id="kosong-serupa" role="status" hidden>Tidak ada laporan serupa.</p>
+            <!-- Diisi JavaScript -->
+            <ul class="daftar-serupa" id="daftar-serupa" hidden></ul>
+
+            <div class="dialog-actions">
+                <button type="button" class="btn-tutup" id="tutup-serupa">Tutup</button>
+            </div>
+        </div>
+    </dialog>
 
     <footer>
         &copy; <span id="year"></span> Benerin Donk
