@@ -140,8 +140,9 @@ module.exports = function pasangRutePemimpin(app, pool) {
         .sort((a, b) => b.jumlah - a.jumlah || a.label.localeCompare(b.label))
         .slice(0, 5);
 
-      // kepuasan pelapor: sebaran bintang 1-5. Kalau tabel rating belum dibuat, dianggap belum ada rating
-      const sebaran = [0, 0, 0, 0, 0];
+      // kepuasan pelapor: sebaran bintang 0,5 - 5 (10 kelompok, tiap 0,5). Kalau tabel rating belum dibuat, dianggap belum ada rating
+      const sebaran = new Array(10).fill(0);
+      let jumlahBintang = 0; // total semua bintang, untuk rata-rata
       try {
         const [baris] = await pool.execute(
           `SELECT g.bintang, COUNT(*) AS jumlah
@@ -150,13 +151,18 @@ module.exports = function pasangRutePemimpin(app, pool) {
            GROUP BY g.bintang`
         );
         baris.forEach((b) => {
-          if (b.bintang >= 1 && b.bintang <= 5) sebaran[b.bintang - 1] = Number(b.jumlah);
+          const nilai = Number(b.bintang); // DECIMAL dari MySQL datang sebagai teks
+          const urutan = Math.round(nilai * 2) - 1; // 0.5 -> 0, 1 -> 1, ... 5 -> 9
+          if (urutan >= 0 && urutan <= 9) {
+            sebaran[urutan] = Number(b.jumlah);
+            jumlahBintang += nilai * Number(b.jumlah);
+          }
         });
       } catch (err) {
         if (err.code !== "ER_NO_SUCH_TABLE") throw err;
       }
       const totalRating = sebaran.reduce((a, b) => a + b, 0);
-      const rata = totalRating ? sebaran.reduce((a, n, i) => a + n * (i + 1), 0) / totalRating : null;
+      const rata = totalRating ? jumlahBintang / totalRating : null;
 
       res.json({
         periode,

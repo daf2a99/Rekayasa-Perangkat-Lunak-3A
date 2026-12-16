@@ -17,7 +17,11 @@ function susunPesan({ kode_unik, status, catatan, perluRating }) {
   } else if (perluRating) {
     baris.push("Perbaikan laporan Anda sudah *selesai*. Terima kasih sudah melapor!");
     baris.push("Mohon beri penilaian atas penanganan ini.");
-    if (process.env.RATING_URL) baris.push(process.env.RATING_URL);
+    // link penilaian membawa kode laporan, supaya halaman rating tahu laporan mana yang dinilai
+    if (process.env.RATING_URL) {
+      const sambung = process.env.RATING_URL.includes("?") ? "&" : "?";
+      baris.push(`${process.env.RATING_URL}${sambung}kode=${encodeURIComponent(kode_unik)}`);
+    }
   } else {
     baris.push(`Status laporan Anda diperbarui menjadi *${status}*.`);
     if (catatan) baris.push(`Catatan: ${catatan}`);
