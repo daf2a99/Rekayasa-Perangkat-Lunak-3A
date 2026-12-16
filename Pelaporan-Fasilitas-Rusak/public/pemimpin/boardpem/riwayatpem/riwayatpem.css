@@ -213,6 +213,7 @@ main {
 .status-badge[data-status="Menunggu Sparepart"] { background: rgba(245, 158, 11, 0.2); color: #b45309; }
 .status-badge[data-status="Selesai"]            { background: rgba(22, 163, 74, 0.18); color: #15803d; }
 .status-badge[data-status="Ditolak"]            { background: var(--danger-soft); color: var(--danger); }
+.status-badge[data-status="Dihapus"]            { background: var(--danger-soft); color: var(--danger); }
 body.dark .status-badge[data-status="Dalam Perbaikan"],
 body.dark .status-badge[data-status="Menunggu Sparepart"] { color: #fbbf24; }
 body.dark .status-badge[data-status="Selesai"] { color: #4ade80; }
