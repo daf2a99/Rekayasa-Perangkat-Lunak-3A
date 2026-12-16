@@ -357,7 +357,7 @@ body.dark .kode-link:hover {
   max-height: 34rem;
 }
 
-/* ───────── PROFIL PEMIMPIN (di sebelah kiri tombol tema) ───────── */
+/* ───────── PROFIL ADMIN (di sebelah kiri tombol tema) ───────── */
 .header-aksi {
   display: flex;
   align-items: center;
