@@ -196,12 +196,14 @@
 
       <p class="catatan-induk" id="catatan-induk" hidden>
         Laporan ini tergabung ke laporan <button type="button" class="link-serupa" id="ke-induk-btn"></button>.
-        Verifikasi dan update status dilakukan lewat laporan utamanya.
+        Verifikasi dan update status dilakukan lewat laporan utamanya. Kalau salah digabung, pakai tombol Pisahkan.
       </p>
 
       <div class="detail-actions">
         <button type="button" class="btn btn-ghost" id="kembali-ke-daftar-btn">Kembali</button>
         <button type="button" class="btn btn-danger" id="hapus-detail-btn">Hapus</button>
+        <!-- Hanya tampil untuk laporan yang tergabung ke laporan lain -->
+        <button type="button" class="btn btn-ghost" id="pisahkan-btn" hidden>Pisahkan dari laporan utama</button>
         <!-- Teks diganti JS: "Validasi laporan" atau "Update status" -->
         <button type="button" class="btn btn-primary" id="aksi-utama-btn">Validasi laporan</button>
       </div>
@@ -296,6 +298,22 @@
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" data-tutup>Batal</button>
         <button type="submit" class="btn btn-danger-solid">Hapus laporan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!--DIALOG: PISAHKAN LAPORAN-->
+  <dialog id="dialog-pisahkan" aria-labelledby="judul-dialog-pisahkan">
+    <form id="form-pisahkan" method="dialog">
+      <h3 id="judul-dialog-pisahkan">Pisahkan laporan?</h3>
+      <p class="dialog-kode" data-kode-dialog></p>
+      <p class="dialog-note">Laporan ini dilepas dari laporan utamanya dan menjadi laporan sendiri. Statusnya kembali ke Laporan Diterima dan perlu divalidasi ulang.</p>
+      <p class="dialog-note">Pelapor akan diberi tahu lewat WhatsApp.</p>
+      <p class="form-error" id="error-pisahkan" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" data-tutup>Batal</button>
+        <button type="submit" class="btn btn-primary">Pisahkan laporan</button>
       </div>
     </form>
   </dialog>

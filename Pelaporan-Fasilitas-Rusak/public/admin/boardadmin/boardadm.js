@@ -39,6 +39,7 @@ applyTheme();
    GET    /api/admin/foto/:id                 foto bukti
    POST   /api/admin/laporan/:kode/verifikasi { keputusan, prioritas, alasan }
    POST   /api/admin/laporan/:kode/status     { status, catatan }
+   POST   /api/admin/laporan/:kode/pisahkan   lepas laporan yang salah digabung
    DELETE /api/admin/laporan/:kode
    ═════════════════════════════════════════════════════════ */
 
@@ -275,6 +276,7 @@ async function bukaDetail(kode, tahap) {
     $("ke-induk-btn").textContent = d.kode_induk || "";
     $("aksi-utama-btn").hidden = tergabung;
     $("hapus-detail-btn").hidden = tergabung;
+    $("pisahkan-btn").hidden = !tergabung;
 
     // tombol utama menyesuaikan tabel asal
     $("aksi-utama-btn").textContent = tahap === "masuk" ? "Validasi laporan" : "Update status";
@@ -290,6 +292,7 @@ async function bukaDetail(kode, tahap) {
 $("kembali-ke-daftar-btn").addEventListener("click", tampilkanDaftar);
 $("ke-induk-btn").addEventListener("click", () => aktif && aktif.kodeInduk && bukaDetail(aktif.kodeInduk, aktif.tahap));
 $("hapus-detail-btn").addEventListener("click", () => aktif && bukaDialogHapus(aktif.kode));
+$("pisahkan-btn").addEventListener("click", () => aktif && bukaDialogPisahkan());
 $("aksi-utama-btn").addEventListener("click", () => {
   if (!aktif) return;
   if (aktif.tahap === "masuk") bukaDialogValidasi();
@@ -430,6 +433,29 @@ formHapus.addEventListener("submit", (e) => {
     if (aktif && aktif.kode === kode) tampilkanDaftar();
     await muatSemua();
     tampilToast("Laporan dihapus.");
+  });
+});
+
+/* ── Dialog pisahkan (lepas laporan dari laporan utamanya) ── */
+
+const dialogPisahkan = $("dialog-pisahkan");
+const formPisahkan = $("form-pisahkan");
+
+function bukaDialogPisahkan() {
+  tampilError("error-pisahkan", "");
+  isiKodeDialog(dialogPisahkan, aktif.kode);
+  dialogPisahkan.showModal();
+}
+
+formPisahkan.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const kode = aktif.kode;
+
+  kirimForm(formPisahkan, "error-pisahkan", async () => {
+    const hasil = await request(urlLaporan(kode) + "/pisahkan", { method: "POST" });
+    tampilkanDaftar(); // laporan ini sekarang muncul di tabel Laporan Masuk
+    await muatSemua();
+    tampilHasil("Berhasil memisahkan laporan", hasil);
   });
 });
 
