@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const multer = require("multer");
 const sharp = require("sharp");
 const pool = require("./db");
+const { cariIndukSerupa } = require("./deteksi-serupa");
 
 const app = express();
 
@@ -151,11 +152,29 @@ app.post("/api/laporan", (req, res) => {
         idPelapor = baru.insertId;
       }
 
-      // laporan
+      // cari laporan serupa (ruangan dan benda sama, deskripsi mirip). Kalau ketemu, laporan ini
+      // digabung ke laporan awal tersebut. Kalau pencarian error, laporan tetap disimpan biasa.
+      let serupa = null;
+      try {
+        serupa = await cariIndukSerupa(conn, { id_kategori, id_lokasi, deskripsi });
+      } catch (e) {
+        console.error("Deteksi laporan serupa gagal:", e.message);
+      }
+      const induk = serupa ? serupa.induk : null;
+
+      // laporan. Kalau digabung, status, prioritas, dan tanggal validasi ikut laporan awalnya
       const [lap] = await conn.execute(
-        `INSERT INTO laporan (id_pelapor, id_kategori, id_lokasi, deskripsi)
-         VALUES (?, ?, ?, ?)`,
-        [idPelapor, id_kategori, id_lokasi, deskripsi]);
+        `INSERT INTO laporan (id_pelapor, id_kategori, id_lokasi, deskripsi,
+                              id_laporan_induk, skor_kemiripan, status_terkini, prioritas, tanggal_validasi)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          idPelapor, id_kategori, id_lokasi, deskripsi,
+          induk ? induk.id_laporan : null,
+          induk ? serupa.skor : null,
+          induk ? induk.status_terkini : "Laporan Diterima",
+          induk ? induk.prioritas : null,
+          induk ? induk.tanggal_validasi : null,
+        ]);
       const idLaporan = lap.insertId;
 
       // kode unik dari id, contoh: FST-R-001
@@ -172,11 +191,21 @@ app.post("/api/laporan", (req, res) => {
 
       // riwayat status pertama
       await conn.execute(
-        "INSERT INTO riwayat_status (id_laporan, status) VALUES (?, 'Laporan Diterima')",
-        [idLaporan]);
+        "INSERT INTO riwayat_status (id_laporan, status, catatan) VALUES (?, 'Laporan Diterima', ?)",
+        [idLaporan, induk ? `Digabung dengan laporan serupa ${induk.kode_unik}.` : null]);
+      // kalau laporan awalnya sudah diproses, status terbarunya dicatat juga di riwayat laporan ini
+      if (induk && induk.status_terkini !== "Laporan Diterima") {
+        await conn.execute(
+          "INSERT INTO riwayat_status (id_laporan, status, catatan) VALUES (?, ?, ?)",
+          [idLaporan, induk.status_terkini, `Mengikuti status laporan ${induk.kode_unik}.`]);
+      }
 
       await conn.commit();
-      res.status(201).json({ kode_unik: kode });
+      res.status(201).json({
+        kode_unik: kode,
+        digabung: Boolean(induk),
+        kode_induk: induk ? induk.kode_unik : null,
+      });
     } catch (err) {
       await conn.rollback();
       hapusFile();
