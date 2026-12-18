@@ -294,6 +294,7 @@ app.get("/api/laporan/:kode/serupa", async (req, res) => {
 require("./admin-routes")(app, pool);
 require("./pemimpin-routes")(app, pool);
 require("./rating-routes")(app, pool);
+require("./webhook-routes")(app);
 
 /* ── Jalankan server + cek koneksi MySQL ── */
 const PORT = process.env.PORT || 3000;
