@@ -1,21 +1,26 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
-const fs = require("fs");
-const crypto = require("crypto");
 const multer = require("multer");
-const sharp = require("sharp");
 const pool = require("./db");
+const { simpanFoto, hapusFoto } = require("./penyimpanan-foto");
 const { cariIndukSerupa } = require("./deteksi-serupa");
 
 const app = express();
 
+// Di belakang proxy HTTPS (Vercel), supaya cookie secure dan rate limit membaca IP asli pengunjung
+if (process.env.VERCEL || process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
+}
+
 // Hanya isi folder public/ yang bisa dibuka dari browser
+// (di Vercel baris ini diabaikan, file di public/ dilayani langsung oleh Vercel)
 app.use(express.static(path.join(__dirname, "public")));
 
-// Folder penyimpanan foto bukti (di luar public/)
-const FOLDER_UPLOAD = path.join(__dirname, "uploads");
-fs.mkdirSync(FOLDER_UPLOAD, { recursive: true });
+// Alamat utama diarahkan ke halaman landing
+app.get("/", (req, res) => res.redirect("/landing/landing.html"));
+
+// Penyimpanan foto bukti (folder uploads/ atau Cloudinary) diatur di penyimpanan-foto.js
 
 // Multer: terima foto di memori dulu. Maks 3 foto @5 MB, hanya JPG/PNG
 const upload = multer({
@@ -111,23 +116,20 @@ app.post("/api/laporan", (req, res) => {
       return res.status(400).json({ pesan: "Deskripsi harus 10-1000 karakter." });
     }
 
-    // d. Kompres foto lalu simpan ke folder uploads
+    // d. Kompres foto lalu simpan (folder uploads/ atau Cloudinary, lihat penyimpanan-foto.js)
     const tersimpan = [];
-    const hapusFile = () =>
-      tersimpan.forEach((t) => fs.unlink(path.join(__dirname, t.path), () => {}));
+    const hapusFile = () => Promise.all(tersimpan.map((t) => hapusFoto(t.path)));
     try {
       for (const f of foto) {
-        const namaFile = crypto.randomUUID() + ".jpg";
-        const info = await sharp(f.buffer)
-          .rotate()                                          // luruskan orientasi dari HP
-          .resize({ width: 1280, withoutEnlargement: true }) // maks lebar 1280 px
-          .jpeg({ quality: 80 })
-          .toFile(path.join(FOLDER_UPLOAD, namaFile));
-        tersimpan.push({ path: "uploads/" + namaFile, kb: Math.ceil(info.size / 1024) });
+        tersimpan.push(await simpanFoto(f.buffer));
       }
     } catch (e) {
-      hapusFile();
-      return res.status(400).json({ pesan: "File foto tidak bisa dibaca." });
+      await hapusFile();
+      if (e.kode === "FOTO_RUSAK") {
+        return res.status(400).json({ pesan: "File foto tidak bisa dibaca." });
+      }
+      console.error(e);
+      return res.status(500).json({ pesan: "Gagal menyimpan foto." });
     }
 
     // e. Simpan ke database dalam satu transaksi (berhasil semua atau batal semua)
@@ -208,7 +210,7 @@ app.post("/api/laporan", (req, res) => {
       });
     } catch (err) {
       await conn.rollback();
-      hapusFile();
+      await hapusFile();
       console.error(err);
       if (err.code === "ER_NO_REFERENCED_ROW_2") {
         return res.status(400).json({ pesan: "Kategori atau lokasi tidak valid." });
@@ -296,14 +298,20 @@ require("./pemimpin-routes")(app, pool);
 require("./rating-routes")(app, pool);
 require("./webhook-routes")(app);
 
-/* ── Jalankan server + cek koneksi MySQL ── */
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  console.log(`Server jalan di http://localhost:${PORT}`);
-  try {
-    await pool.query("SELECT 1");
-    console.log("Terhubung ke MySQL.");
-  } catch (err) {
-    console.error("GAGAL terhubung ke MySQL:", err.message);
-  }
-});
+/* ── Jalankan server + cek koneksi MySQL ──
+   Hanya kalau file ini dijalankan langsung (node server.js). Di Vercel, app diekspor
+   dan dijalankan oleh Vercel sebagai function, jadi tidak perlu listen. */
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, async () => {
+    console.log(`Server jalan di http://localhost:${PORT}`);
+    try {
+      await pool.query("SELECT 1");
+      console.log("Terhubung ke MySQL.");
+    } catch (err) {
+      console.error("GAGAL terhubung ke MySQL:", err.message);
+    }
+  });
+}
+
+module.exports = app;

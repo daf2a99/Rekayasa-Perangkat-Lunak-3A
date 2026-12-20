@@ -3,7 +3,7 @@
    Dipasang dari server.js lewat:  require("./pemimpin-routes")(app, pool);
    ══════════════════════════════════════════════ */
 const express = require("express");
-const session = require("express-session");
+const cookieSession = require("cookie-session");
 const rateLimit = require("express-rate-limit");
 const crypto = require("crypto");
 
@@ -12,6 +12,8 @@ const KELOMPOK_SELESAI = ["Selesai"];
 const KELOMPOK_DIKERJAKAN = ["Dalam Perbaikan", "Menunggu Sparepart"];
 const KELOMPOK_MENUNGGU = ["Laporan Diterima", "Menunggu Penanganan"];
 const STATUS_DITOLAK = "Ditolak"; // tidak ikut pie chart dan grafik lantai, karena bukan kerusakan yang valid
+
+const MASA_LOGIN = 8 * 60 * 60 * 1000; // login berlaku 8 jam
 
 // filter periode: nilai dari dropdown -> jumlah bulan ke belakang (null = semua)
 const PERIODE = { 1: 1, 3: 3, semua: null };
@@ -30,22 +32,19 @@ module.exports = function pasangRutePemimpin(app, pool) {
     );
 
   /* ══════════ LOGIN, LOGOUT, SESI ══════════ */
-  // ini untuk membaca JSON dan menyimpan sesi login pemimpin. Nama cookie BEDA dari admin,
-  // jadi login admin tidak membuka portal pemimpin (dan sebaliknya)
+  // ini untuk membaca JSON dan menyimpan sesi login pemimpin (di dalam cookie bertanda tangan, bukan di
+  // memori server, supaya jalan di Vercel). Nama cookie BEDA dari admin, jadi login admin tidak membuka
+  // portal pemimpin (dan sebaliknya)
   app.use(
     "/api/pemimpin",
     express.json(),
-    session({
+    cookieSession({
       name: "benerin.pem.sid",
-      secret: SESSION_SECRET,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 8 * 60 * 60 * 1000, // login berlaku 8 jam
-        secure: process.env.NODE_ENV === "production",
-      },
+      keys: [SESSION_SECRET],
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: MASA_LOGIN,
+      secure: process.env.NODE_ENV === "production",
     })
   );
 
@@ -71,25 +70,20 @@ module.exports = function pasangRutePemimpin(app, pool) {
     const passBenar = samaPersis(password, PEMIMPIN_PASSWORD);
     if (!userBenar || !passBenar) return res.status(401).json({ pesan: "Username atau password salah." });
 
-    // sesi baru setiap login berhasil (mencegah pembajakan sesi lama)
-    req.session.regenerate((err) => {
-      if (err) return res.status(500).json({ pesan: "Gagal membuat sesi login." });
-      req.session.pemimpin = true;
-      res.json({ ok: true });
-    });
+    // sesi baru setiap login berhasil (menimpa sesi lama), lengkap dengan batas waktunya
+    req.session = { pemimpin: true, exp: Date.now() + MASA_LOGIN };
+    res.json({ ok: true });
   });
 
   // ini untuk logout: hapus sesi di server dan cookie di browser
   app.post("/api/pemimpin/logout", (req, res) => {
-    req.session.destroy(() => {
-      res.clearCookie("benerin.pem.sid");
-      res.json({ ok: true });
-    });
+    req.session = null; // cookie sesi dihapus
+    res.json({ ok: true });
   });
 
   // ini untuk menjaga SEMUA endpoint pemimpin di bawahnya: tanpa sesi login = ditolak (401)
   app.use("/api/pemimpin", (req, res, next) => {
-    if (req.session && req.session.pemimpin) return next();
+    if (req.session && req.session.pemimpin && req.session.exp > Date.now()) return next();
     res.status(401).json({ pesan: "Silakan login terlebih dahulu." });
   });
 

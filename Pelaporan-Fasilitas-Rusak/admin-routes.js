@@ -3,12 +3,11 @@
    Dipasang dari server.js lewat:  require("./admin-routes")(app, pool);
    ══════════════════════════════════════════════ */
 const express = require("express");
-const session = require("express-session");
+const cookieSession = require("cookie-session");
 const rateLimit = require("express-rate-limit");
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
 const kirimNotifWA = require("./notifikasi-wa");
+const { hapusFoto, lokasiFoto } = require("./penyimpanan-foto");
 
 /* ── DAFTAR NILAI YANG BOLEH (ubah di sini kalau laporan lu berubah) ── */
 const STATUS_AWAL = "Laporan Diterima"; // laporan baru, menunggu verifikasi
@@ -20,7 +19,7 @@ const PRIORITAS = ["Kritis", "Tinggi", "Normal"];
 // tenggat penanganan (jam) sesuai FR-06: Kritis 2 jam, Tinggi 1x24 jam, Normal maksimal 7 hari
 const SLA_JAM = { Kritis: 2, Tinggi: 24, Normal: 7 * 24 };
 
-const FOLDER_UPLOAD = path.join(__dirname, "uploads");
+const MASA_LOGIN = 8 * 60 * 60 * 1000; // login berlaku 8 jam
 
 module.exports = function pasangRuteAdmin(app, pool) {
   const { ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET } = process.env;
@@ -135,21 +134,19 @@ module.exports = function pasangRuteAdmin(app, pool) {
     JOIN kategori_fasilitas k ON k.id_kategori = l.id_kategori`;
 
   /* ══════════ LOGIN, LOGOUT, SESI ══════════ */
-  // ini untuk membaca JSON dari browser dan menyimpan sesi login (cookie) khusus alamat /api/admin
+  // ini untuk membaca JSON dari browser dan menyimpan sesi login khusus alamat /api/admin.
+  // Sesi disimpan di dalam cookie yang ditandatangani SESSION_SECRET (bukan di memori server),
+  // supaya tetap jalan di Vercel yang servernya bisa berganti-ganti.
   app.use(
     "/api/admin",
     express.json(),
-    session({
+    cookieSession({
       name: "benerin.sid",
-      secret: SESSION_SECRET,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true, // tidak bisa dibaca JavaScript di browser
-        sameSite: "lax", // tidak ikut terkirim dari situs lain
-        maxAge: 8 * 60 * 60 * 1000, // login berlaku 8 jam
-        secure: process.env.NODE_ENV === "production",
-      },
+      keys: [SESSION_SECRET],
+      httpOnly: true, // tidak bisa dibaca JavaScript di browser
+      sameSite: "lax", // tidak ikut terkirim dari situs lain
+      maxAge: MASA_LOGIN,
+      secure: process.env.NODE_ENV === "production",
     })
   );
 
@@ -174,25 +171,20 @@ module.exports = function pasangRuteAdmin(app, pool) {
     if (!samaPersis(username, ADMIN_USERNAME)) return res.status(401).json({ pesan: "Username salah." });
     if (!samaPersis(password, ADMIN_PASSWORD)) return res.status(401).json({ pesan: "Password salah." });
 
-    // sesi baru setiap login berhasil (mencegah pembajakan sesi lama)
-    req.session.regenerate((err) => {
-      if (err) return res.status(500).json({ pesan: "Gagal membuat sesi login." });
-      req.session.admin = true;
-      res.json({ ok: true });
-    });
+    // sesi baru setiap login berhasil (menimpa sesi lama), lengkap dengan batas waktunya
+    req.session = { admin: true, exp: Date.now() + MASA_LOGIN };
+    res.json({ ok: true });
   });
 
   // ini untuk logout: hapus sesi di server dan cookie di browser
   app.post("/api/admin/logout", (req, res) => {
-    req.session.destroy(() => {
-      res.clearCookie("benerin.sid");
-      res.json({ ok: true });
-    });
+    req.session = null; // cookie sesi dihapus
+    res.json({ ok: true });
   });
 
   // ini untuk menjaga SEMUA endpoint admin di bawahnya: tanpa sesi login = ditolak (401)
   app.use("/api/admin", (req, res, next) => {
-    if (req.session && req.session.admin) return next();
+    if (req.session && req.session.admin && req.session.exp > Date.now()) return next();
     res.status(401).json({ pesan: "Silakan login terlebih dahulu." });
   });
 
@@ -314,7 +306,8 @@ module.exports = function pasangRuteAdmin(app, pool) {
     })
   );
 
-  // ini untuk menampilkan foto bukti. Folder uploads/ tidak terbuka untuk umum, jadi lewat sini (wajib login)
+  // ini untuk menampilkan foto bukti. Foto tidak terbuka untuk umum, jadi lewat sini (wajib login).
+  // Foto di folder uploads/ dikirim langsung; foto di Cloudinary diarahkan ke URL bertanda tangan.
   app.get(
     "/api/admin/foto/:id",
     bungkus(async (req, res) => {
@@ -323,11 +316,16 @@ module.exports = function pasangRuteAdmin(app, pool) {
       ]);
       if (baris.length === 0) throw new Galat(404, "Foto tidak ditemukan.");
 
-      const berkas = path.resolve(__dirname, baris[0].path_file);
-      if (!berkas.startsWith(FOLDER_UPLOAD + path.sep) || !fs.existsSync(berkas)) {
-        throw new Galat(404, "Foto tidak ditemukan.");
+      const lokasi = lokasiFoto(baris[0].path_file);
+      if (!lokasi) throw new Galat(404, "Foto tidak ditemukan.");
+
+      if (lokasi.url) {
+        res.set("Cache-Control", "private, max-age=300");
+        return res.redirect(lokasi.url);
       }
-      res.sendFile(berkas, { headers: { "Cache-Control": "private, max-age=3600" } });
+      res.sendFile(lokasi.lokal, { headers: { "Cache-Control": "private, max-age=3600" } }, (err) => {
+        if (err && !res.headersSent) res.status(404).json({ pesan: "Foto tidak ditemukan." });
+      });
     })
   );
 
@@ -492,8 +490,9 @@ module.exports = function pasangRuteAdmin(app, pool) {
         return foto.map((f) => f.path_file);
       });
 
-      // file foto dihapus setelah database berhasil (kalau gagal hapus file, tidak jadi masalah)
-      pathFoto.forEach((p) => fs.unlink(path.resolve(__dirname, p), () => {}));
+      // file foto dihapus setelah database berhasil (kalau gagal hapus file, tidak jadi masalah).
+      // Ditunggu dulu sebelum menjawab, karena di Vercel proses bisa berhenti begitu jawaban terkirim.
+      await Promise.all(pathFoto.map((p) => hapusFoto(p)));
       res.json({ ok: true });
     })
   );
