@@ -182,6 +182,30 @@ form.addEventListener("reset", () => {
   sembunyikanError();
 });
 
+/* ── KECILKAN FOTO DI BROWSER ── */
+// ini untuk mengecilkan foto sebelum dikirim (maks lebar 1280 px, JPEG kualitas 80%, sama seperti di server).
+// Tujuannya supaya upload cepat dan total kiriman muat di batas ukuran request Vercel (sekitar 4,5 MB).
+// Kalau gagal dengan alasan apa pun, foto aslinya yang dikirim (server tetap mengecilkannya).
+async function kecilkanFoto(file) {
+  try {
+    const gambar = await createImageBitmap(file);
+    const skala = Math.min(1, 1280 / gambar.width);
+    const kanvas = document.createElement("canvas");
+    kanvas.width = Math.round(gambar.width * skala);
+    kanvas.height = Math.round(gambar.height * skala);
+    const ctx = kanvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // PNG transparan jadi putih, bukan hitam
+    ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+    ctx.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+    if (gambar.close) gambar.close();
+    const blob = await new Promise((selesai) => kanvas.toBlob(selesai, "image/jpeg", 0.8));
+    if (!blob || blob.size >= file.size) return file; // tidak lebih kecil: pakai yang asli
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch (err) {
+    return file;
+  }
+}
+
 /* ── KIRIM LAPORAN ── */
 // ini untuk mengirim form ke server tanpa pindah halaman (fetch + FormData)
 form.addEventListener("submit", async (e) => {
@@ -197,8 +221,13 @@ form.addEventListener("submit", async (e) => {
 
   try {
     // FormData otomatis mengambil semua isian yang punya name, termasuk foto.
+    // Fotonya diganti dulu dengan versi yang sudah dikecilkan (lihat kecilkanFoto di atas).
     // Jangan atur Content-Type sendiri, biar browser yang mengaturnya.
-    const res = await fetch("/api/laporan", { method: "POST", body: new FormData(form) });
+    const data = new FormData(form);
+    const fotoAsli = data.getAll("foto").filter((f) => f && f.size > 0);
+    data.delete("foto");
+    for (const f of fotoAsli) data.append("foto", await kecilkanFoto(f));
+    const res = await fetch("/api/laporan", { method: "POST", body: data });
     const hasil = await res.json().catch(() => ({}));
 
     if (!res.ok) {
