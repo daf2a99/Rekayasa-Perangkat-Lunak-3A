@@ -66,8 +66,18 @@ const FRASA_PANAS = /\b(?:tidak|kurang)\s+(?:bisa\s+|begitu\s+)?(?:dingin|mendin
 function stem(kata) {
   if (SINONIM[kata]) return SINONIM[kata];
   let k = kata;
-  for (const akhiran of ["kan", "nya", "lah", "an", "i"]) {
-    if (k.length > akhiran.length + 2 && k.endsWith(akhiran)) {
+  // 1) buang akhiran kepemilikan/penegas dulu ("kursinya" -> "kursi", "sandarannya" -> "sandaran"),
+  // 2) baru buang satu akhiran bentukan ("kursi" -> "kurs", "sandaran" -> "sandar"),
+  // supaya kata dasar dan bentuk "-nya"-nya menghasilkan kata yang sama.
+  // Sisa kata minimal 4 huruf, supaya kata pendek tidak rusak ("kaki" tidak jadi "kak", yang termasuk stopword).
+  for (const akhiran of ["nya", "lah", "kah"]) {
+    if (k.length - akhiran.length >= 4 && k.endsWith(akhiran)) {
+      k = k.slice(0, -akhiran.length);
+      break;
+    }
+  }
+  for (const akhiran of ["kan", "an", "i"]) {
+    if (k.length - akhiran.length >= 4 && k.endsWith(akhiran)) {
       k = k.slice(0, -akhiran.length);
       break;
     }
@@ -133,6 +143,8 @@ function cosine(a, b) {
 function skorKemiripan(teksA, teksB, { korpus = [], abaikan = new Set() } = {}) {
   const tokA = tokenisasi(teksA, abaikan);
   const tokB = tokenisasi(teksB, abaikan);
+  // dua-duanya hanya berisi kata umum ("kursi rusak" dan "kursinya rusak"): tidak ada yang membedakan, anggap sama
+  if (tokA.length === 0 && tokB.length === 0) return 1;
   if (tokA.length === 0 || tokB.length === 0) return 0;
   const semua = [tokA, tokB, ...korpus.map((t) => tokenisasi(t, abaikan))];
   const df = hitungDf(semua);
