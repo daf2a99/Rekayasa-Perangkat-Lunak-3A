@@ -2,8 +2,6 @@
 
 Benerin Donk adalah website pelaporan kerusakan fasilitas di Fakultas Sains dan Teknologi (FST) UIN Syarif Hidayatullah Jakarta. Mahasiswa dan dosen bisa melaporkan fasilitas yang rusak (AC, proyektor, kursi, toilet, dan lainnya) tanpa login, melacak perkembangan perbaikannya, lalu menilai hasilnya. Staf Sarpras menangani laporan, dan pimpinan memantau lewat dasbor.
 
-> Branch ini adalah **versi publish**, yaitu versi yang sudah selesai dan dipakai pengguna.
-
 | | |
 |---|---|
 | Mata kuliah | Rekayasa Perangkat Lunak |
