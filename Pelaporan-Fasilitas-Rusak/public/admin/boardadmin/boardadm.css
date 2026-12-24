@@ -182,6 +182,42 @@ main {
   padding: 2rem 1.25rem 3rem;
 }
 
+/* ───────── FILTER LANTAI ───────── */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.filter-bar label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.filter-bar select {
+  min-width: 160px;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+.filter-bar select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.filter-info {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .list-section + .list-section {
   margin-top: 2.5rem;
 }

@@ -40,7 +40,7 @@ applyTheme();
    POST   /api/admin/laporan/:kode/verifikasi { keputusan, prioritas, alasan }
    POST   /api/admin/laporan/:kode/status     { status, catatan }
    POST   /api/admin/laporan/:kode/pisahkan   lepas laporan yang salah digabung
-   DELETE /api/admin/laporan/:kode            { alasan } wajib, dicatat di riwayat
+   DELETE /api/admin/laporan/:kode
    ═════════════════════════════════════════════════════════ */
 
 const $ = (id) => document.getElementById(id);
@@ -171,6 +171,56 @@ function buatBaris(item, denganPrioritas) {
   return tr;
 }
 
+// data tiap tabel dari server disimpan di sini, supaya filter lantai tidak perlu minta ulang ke server
+const dataDaftar = { masuk: [], valid: [] };
+// lantai yang sedang dipilih di filter ("" = semua lantai)
+let filterLantai = "";
+
+// ini untuk menggambar ulang satu tabel sesuai filter lantai
+function gambarTabel(tahap) {
+  const tbody = $("daftar-" + tahap);
+  const kosong = $("kosong-" + tahap);
+  if (!kosong.dataset.teks) kosong.dataset.teks = kosong.textContent; // simpan teks kosong bawaan
+
+  const data = dataDaftar[tahap].filter(
+    (item) => filterLantai === "" || String(item.lantai) === filterLantai
+  );
+  tbody.replaceChildren(...data.map((item) => buatBaris(item, tahap === "valid")));
+
+  if (data.length === 0 && filterLantai !== "" && dataDaftar[tahap].length > 0) {
+    kosong.textContent = `Tidak ada laporan di Lantai ${filterLantai}.`;
+  } else {
+    kosong.textContent = kosong.dataset.teks;
+  }
+  kosong.hidden = data.length > 0;
+}
+
+// ini untuk mengisi dropdown lantai dari data kedua tabel (tanpa duplikat, urut kecil ke besar)
+// kalau lantai yang sedang dipilih sudah tidak ada datanya, filter kembali ke "Semua lantai"
+function isiFilterLantai() {
+  const select = $("filter-lantai");
+  const semua = [...dataDaftar.masuk, ...dataDaftar.valid].map((item) => String(item.lantai));
+  const lantai = [...new Set(semua)].sort((a, b) => Number(a) - Number(b));
+  if (filterLantai !== "" && !lantai.includes(filterLantai)) filterLantai = "";
+
+  select.replaceChildren(new Option("Semua lantai", ""));
+  lantai.forEach((n) => select.append(new Option("Lantai " + n, n)));
+  select.value = filterLantai;
+}
+
+// ini untuk teks kecil di sebelah dropdown: jumlah laporan yang tampil
+function perbaruiInfoFilter() {
+  const info = $("filter-info");
+  if (filterLantai === "") {
+    info.textContent = "";
+    return;
+  }
+  const cocok = (item) => String(item.lantai) === filterLantai;
+  const masuk = dataDaftar.masuk.filter(cocok).length;
+  const valid = dataDaftar.valid.filter(cocok).length;
+  info.textContent = `Lantai ${filterLantai}: ${masuk} laporan masuk, ${valid} laporan valid`;
+}
+
 // muat satu tabel. tahap: "masuk" atau "valid"
 async function muatDaftar(tahap) {
   const tbody = $("daftar-" + tahap);
@@ -182,9 +232,8 @@ async function muatDaftar(tahap) {
   tbody.replaceChildren();
 
   try {
-    const data = await request(URL_DAFTAR[tahap]);
-    tbody.replaceChildren(...data.map((item) => buatBaris(item, tahap === "valid")));
-    kosong.hidden = data.length > 0;
+    dataDaftar[tahap] = await request(URL_DAFTAR[tahap]);
+    gambarTabel(tahap);
   } catch (e) {
     kosong.textContent = e.message;
     kosong.hidden = false;
@@ -193,7 +242,22 @@ async function muatDaftar(tahap) {
   }
 }
 
-const muatSemua = () => Promise.all([muatDaftar("masuk"), muatDaftar("valid")]);
+// ini untuk: begitu lantai dipilih, kedua tabel langsung disaring (tanpa minta ulang ke server)
+$("filter-lantai").addEventListener("change", (e) => {
+  filterLantai = e.target.value;
+  gambarTabel("masuk");
+  gambarTabel("valid");
+  perbaruiInfoFilter();
+});
+
+const muatSemua = async () => {
+  await Promise.all([muatDaftar("masuk"), muatDaftar("valid")]);
+  // setelah kedua tabel termuat: isi ulang pilihan lantai, lalu saring ulang sesuai pilihan sekarang
+  isiFilterLantai();
+  gambarTabel("masuk");
+  gambarTabel("valid");
+  perbaruiInfoFilter();
+};
 
 // satu listener per tabel: klik kode = buka detail, klik Hapus = dialog hapus
 for (const tahap of ["masuk", "valid"]) {
@@ -419,7 +483,6 @@ let kodeDihapus = null;
 // dipakai dari tombol Hapus di tabel maupun di panel detail
 function bukaDialogHapus(kode) {
   kodeDihapus = kode;
-  formHapus.reset();
   tampilError("error-hapus", "");
   isiKodeDialog(dialogHapus, kode);
   dialogHapus.showModal();
@@ -430,7 +493,7 @@ formHapus.addEventListener("submit", (e) => {
   const kode = kodeDihapus;
 
   kirimForm(formHapus, "error-hapus", async () => {
-    await request(urlLaporan(kode), { method: "DELETE", body: { alasan: $("hapus-alasan").value.trim() } });
+    await request(urlLaporan(kode), { method: "DELETE" });
     if (aktif && aktif.kode === kode) tampilkanDaftar();
     await muatSemua();
     tampilToast("Laporan dihapus.");
