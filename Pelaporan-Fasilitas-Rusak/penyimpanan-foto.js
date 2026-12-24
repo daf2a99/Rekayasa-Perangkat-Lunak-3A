@@ -5,25 +5,31 @@ const crypto = require("crypto");
 const sharp = require("sharp");
 
 /* Penyimpanan foto bukti. Dua mode, dipilih otomatis lewat .env:
-   - CLOUDINARY_CLOUD_NAME terisi -> foto diunggah ke Cloudinary (untuk Vercel, disk-nya read-only)
-   - kosong                       -> foto disimpan di folder uploads/ seperti sebelumnya (lokal / VPS)
+   - CLOUDINARY_URL terisi (atau tiga env CLOUDINARY_CLOUD_NAME, _API_KEY, _API_SECRET)
+                      -> foto diunggah ke Cloudinary (untuk Vercel, disk-nya read-only)
+   - kosong           -> foto disimpan di folder uploads/ seperti sebelumnya (lokal / VPS)
    Nilai yang disimpan di kolom foto_laporan.path_file:
    - lokal      : "uploads/<uuid>.jpg"
    - Cloudinary : "benerin/<uuid>" (public_id) */
 
-const PAKAI_CLOUDINARY = Boolean(process.env.CLOUDINARY_CLOUD_NAME);
+const PAKAI_CLOUDINARY = Boolean(process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUDINARY_URL);
 const FOLDER_UPLOAD = path.join(__dirname, "uploads");
 const FOLDER_CLOUD = process.env.CLOUDINARY_FOLDER || "benerin";
 
 let cloudinary = null;
 if (PAKAI_CLOUDINARY) {
   cloudinary = require("cloudinary").v2;
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-    secure: true,
-  });
+  if (process.env.CLOUDINARY_CLOUD_NAME) {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
+      secure: true,
+    });
+  } else {
+    // cloud name, API key, dan secret dibaca otomatis dari CLOUDINARY_URL
+    cloudinary.config({ secure: true });
+  }
 }
 
 // Foto kiriman pelapor -> JPEG maks lebar 1280 px. Gagal kalau file bukan gambar yang valid.
