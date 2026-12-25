@@ -2,6 +2,8 @@
 
 Benerin Donk adalah website pelaporan kerusakan fasilitas di Fakultas Sains dan Teknologi (FST) UIN Syarif Hidayatullah Jakarta. Mahasiswa dan dosen bisa melaporkan fasilitas yang rusak (AC, proyektor, kursi, toilet, dan lainnya) tanpa login, melacak perkembangan perbaikannya, lalu menilai hasilnya. Staf Sarpras menangani laporan, dan pimpinan memantau lewat dasbor.
 
+> Branch ini adalah **versi publish**, yaitu versi yang sudah selesai, sudah diterima dosen pengampu, dan dipakai pengguna.
+
 | | |
 |---|---|
 | Mata kuliah | Rekayasa Perangkat Lunak |
@@ -19,12 +21,13 @@ Benerin Donk adalah website pelaporan kerusakan fasilitas di Fakultas Sains dan 
 ## Fitur
 
 **Pelapor (tanpa login)**
-- Mengisi form laporan: pilih kelompok dan barang, lantai dan ruang, tulis deskripsi, lampirkan 1–3 foto.
+- Mengisi form laporan: pilih kelompok dan barang, lantai dan ruang, tulis deskripsi, lampirkan 1–3 foto (JPG/PNG, maksimal 5 MB per foto, dikecilkan otomatis sebelum dikirim).
 - Mendapat kode unik (misalnya `FST-R-001`) untuk melacak laporan.
 - Melihat daftar laporan dan riwayat status lewat kode.
 - Memberi rating 0,5–5,0 dan ulasan setelah laporan Selesai.
 
 **Admin (Staf Sarpras)**
+- **Filter lantai** di dasbor: memilih satu lantai menyaring kedua tabel sekaligus, sehingga laporan satu lantai bisa diteruskan ke pihak teknisi dalam satu kunjungan.
 - Memvalidasi laporan: terima dengan prioritas (Kritis, Tinggi, Normal) atau tolak dengan alasan.
 - Mengubah status: Menunggu Penanganan, Dalam Perbaikan, Menunggu Sparepart, Selesai.
 - Melihat foto bukti dan laporan serupa yang tergabung, memisahkan yang salah gabung, dan menghapus laporan dengan alasan.
@@ -45,7 +48,7 @@ Benerin Donk adalah website pelaporan kerusakan fasilitas di Fakultas Sains dan 
 | Frontend | HTML, CSS, JavaScript, Chart.js | Tanpa framework, disajikan dari folder `public/` |
 | Backend | Node.js 20+, Express 5 | Berjalan di Vercel sebagai satu fungsi |
 | **Database** | **TiDB Cloud** (kompatibel MySQL) | Database `benerin_publish`. Di komputer sendiri bisa memakai MySQL 8 |
-| **Foto** | **Cloudinary** | Folder `benerin`, bertipe `authenticated` sehingga hanya admin yang login yang bisa melihat. Di komputer sendiri foto disimpan di folder `uploads/` |
+| **Foto** | **Cloudinary** | Folder `benerin`, bertipe `authenticated` sehingga hanya admin yang login yang bisa melihat. Maksimal 3 foto per laporan, 5 MB per foto (batas satu permintaan di Vercel sekitar 4,5 MB, jadi foto dikecilkan di browser lebih dulu). Di komputer sendiri foto disimpan di folder `uploads/` |
 | **Hosting** | **Vercel** | Satu project, Root Directory `Pelaporan-Fasilitas-Rusak`, deploy otomatis dari branch ini |
 | WhatsApp | Fonnte | Webhook ke `/webhook` |
 
@@ -57,7 +60,11 @@ Ada dua deployment dari kode yang sama, dengan data yang terpisah:
 | Folder foto | `benerin-testing` | `benerin` |
 | WhatsApp | Hanya dicetak di log | Terkirim sungguhan |
 
-Pengaturan dan kata sandi disimpan di Environment Variables Vercel, bukan di repository.
+Pengaturan dan kata sandi disimpan di Environment Variables Vercel, bukan di repository. Catatan operasional:
+
+- Perubahan variabel baru berlaku setelah **Redeploy**.
+- Foto memakai `CLOUDINARY_URL` (format `cloudinary://<api_key>:<api_secret>@<cloud_name>`) dan `CLOUDINARY_FOLDER`.
+- Saat `.js` atau `.css` diubah, naikkan angka `?v=` di HTML yang memanggilnya agar browser tidak memakai salinan lama.
 
 ## Menjalankan di komputer sendiri
 
